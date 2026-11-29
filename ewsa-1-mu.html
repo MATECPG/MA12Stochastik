@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Übung 1: Wo liegt μ?</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="ewsa.css">
+</head>
+<body>
+<header><div class="in">
+  <img class="deko" src="bilder/stechpalme.webp" alt="">
+  <div><small>MA12 · Stochastik · 3.2 · Übung 1 von 3</small><h1>Wo liegt μ? Die Plätzchen-Wippe</h1></div>
+</div><img class="glocke" src="bilder/glocken.webp" alt=""></header>
+<div class="girlande"></div>
+<main>
+<div class="intro">
+  <p>Stellt euch jedes Histogramm als <b>Wippe</b> vor: Die Balken sind Gewichte, so schwer wie ihre Wahrscheinlichkeit. Der Erwartungswert $\mu$ ist genau der Punkt, an dem die Wippe im Gleichgewicht ist.</p>
+  <p>Schiebt das Dreieck dorthin, wo ihr $\mu$ <b>schätzt</b>, und klickt auf „Prüfen“. Erst <b>nicht</b> rechnen, nur schauen! Die Wippe zeigt euch dann, ob sie kippt.</p>
+</div>
+<nav class="runden" id="runden" aria-label="Runden"></nav>
+<section class="karte" id="karte" aria-live="polite"></section>
+<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-2-streuung.html" style="color:var(--tanne)">Weiter zu Übung 2</a></p>
+</main>
+<footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
+<script src="ewsa.js"></script>
+<script>
+const RUNDEN = [
+ {kurz:'Zimtsterne', bild:'plaetzchen', titel:'Zimtsterne in der Tüte',
+  kontext:'Auf dem Schulbasar werden Tüten mit Zimtsternen verkauft. $X$ ist die Anzahl der Zimtsterne in einer zufällig gewählten Tüte.',
+  xs:[1,2,3,4,5], ps:[0.1,0.2,0.4,0.2,0.1], tol:0.15,
+  tipps:['Die Verteilung ist <b>symmetrisch</b>. Wo liegt bei einer symmetrischen Wippe das Gleichgewicht?',
+         'Links und rechts von der Mitte liegen gleich schwere Balken im gleichen Abstand. Sie gleichen sich genau aus.'],
+  merke:'Bei einer symmetrischen Verteilung liegt $\\mu$ genau in der Mitte (auf der Symmetrieachse).'},
+ {kurz:'Geschenke', bild:'geschenke', titel:'Geschenke unter dem Baum',
+  kontext:'$X$ ist die Anzahl der Geschenke, die ein zufällig befragtes Kind der Unterstufe unter dem Baum erwartet.',
+  xs:[0,1,2,3,4,5], ps:[0.05,0.1,0.15,0.3,0.25,0.15], tol:0.15,
+  tipps:['Die Verteilung ist nicht symmetrisch: Rechts ist viel mehr Gewicht als links. Das Gleichgewicht liegt also rechts von der Mitte 2,5.',
+         'Die schweren Balken liegen bei 3 und 4. Die kleinen Balken bei 0, 1 und 2 ziehen den Punkt ein wenig nach links. Rechnet zur Kontrolle $\\sum x_i\\cdot P(X=x_i)$.'],
+  merke:'Bei einer schiefen Verteilung wird $\\mu$ zur Seite mit dem meisten Gewicht gezogen.'},
+ {kurz:'Lebkuchen', bild:'lebkuchen', titel:'Lebkuchenmänner vom Teller',
+  kontext:'Beim Adventsnachmittag steht ein Teller mit Lebkuchenmännern bereit. $X$ ist die Anzahl, die ein Kind nimmt. Viele nehmen gar keinen, viele nehmen sehr viele.',
+  xs:[0,1,2,3,4,5,6], ps:[0.25,0.1,0.05,0.05,0.05,0.2,0.3], tol:0.2,
+  tipps:['Es gibt zwei „Berge“: einen links bei 0 und einen rechts bei 5 und 6. Welcher Berg ist schwerer?',
+         'Der rechte Berg wiegt zusammen $0{,}5$, der linke (0 und 1) nur $0{,}35$. Das Gleichgewicht liegt also etwas rechts von der Mitte 3, mitten im „Tal“.'],
+  merke:'$\\mu$ muss kein typischer Wert sein: Hier liegt $\\mu$ im Tal, wo kaum Wahrscheinlichkeit ist. Kein Kind nimmt „im Mittel“ 3,35 Lebkuchen.'},
+ {kurz:'Glücksrad', bild:'stern', titel:'Gewinn am Glücksrad',
+  kontext:'Am Glücksrad auf dem Weihnachtsmarkt zahlt man 1 € Einsatz. $G$ ist der Gewinn in € (Auszahlung minus Einsatz), also auch negativ.',
+  xs:[-1,0,2,5], ps:[0.5,0.25,0.15,0.1], tol:0.2,
+  tipps:['Die Hälfte des Gewichts liegt bei $-1$. Aber Achtung: Ein Gewicht weit außen (bei 5) hat eine große Hebelwirkung.',
+         'Hebel: Gewicht mal Abstand. Der Balken bei 5 ist zwar leicht ($0{,}1$), aber sehr weit weg. Rechnet zur Kontrolle $\\sum g_i\\cdot P(G=g_i)$. Ist das Spiel fair?'],
+  merke:'Seltene, große Werte ziehen $\\mu$ stark zu sich. $\\mu=0{,}3>0$: Das Spiel ist nicht fair, diesmal zugunsten der Spielenden.'}
+];
+
+function baue(r, karte, fertig, weiter) {
+  const k = EW.kenn(r.xs, r.ps);
+  const xmin = Math.min(...r.xs) - 0.7, xmax = Math.max(...r.xs) + 0.7;
+  let s = Math.round(((xmin + xmax) / 2) * 20) / 20, geloest = false;
+  karte.innerHTML = `<img class="kontextbild" src="bilder/${r.bild}.webp" alt="">
+    <h2>${r.titel}</h2><p class="kontext">${r.kontext}</p>
+    <div id="bild"></div>
+    <div class="regler"><label for="sl">Unterstützungspunkt:</label>
+      <input type="range" id="sl" min="${xmin + 0.2}" max="${xmax - 0.2}" step="0.05" value="${s}">
+      <output id="out" for="sl"></output></div>
+    <div class="zeile"><button class="btn" type="button" id="pruef">Prüfen</button></div>
+    <div class="rueck" id="rueck" role="status"></div><div id="hilfe"></div>`;
+  const bild = karte.querySelector('#bild'), sl = karte.querySelector('#sl'), out = karte.querySelector('#out'),
+        rueck = karte.querySelector('#rueck');
+  const zeichne = (winkel, mu) => {
+    bild.innerHTML = EW.histo({xs: r.xs, ps: r.ps, xmin, xmax, ymax: 0.5, farbe: '#B3282D',
+      waage: {s, winkel}, mu, beschr: 'Histogramm als Wippe, Unterstützungspunkt bei ' + EW.fmt(s)});
+  };
+  const zeigeWert = () => { out.textContent = 'x = ' + EW.fmtFix(s, 2).replace('-', '−'); };
+  zeichne(0); zeigeWert();
+  const loes = `$\\mu=${r.xs.map((x, i) => (x < 0 ? '(' + EW.fm(x) + ')' : EW.fm(x)) + '\\cdot ' + EW.fm(r.ps[i])).join('+')}=${EW.fm(k.mu)}$<br>${r.merke}`;
+  const h = EW.hilfen(karte.querySelector('#hilfe'), r.tipps, loes);
+  sl.addEventListener('input', () => { s = +sl.value; zeigeWert(); if (!geloest) zeichne(0); });
+  karte.querySelector('#pruef').addEventListener('click', () => {
+    const diff = k.mu - s;
+    const winkel = Math.max(-11, Math.min(11, diff * 6));
+    if (Math.abs(diff) <= r.tol) {
+      geloest = true; zeichne(0, k.mu);
+      rueck.className = 'rueck gut';
+      rueck.innerHTML = `<b>Gleichgewicht!</b> Genau ist $\\mu=${r.xs.map((x, i) => (x < 0 ? '(' + EW.fm(x) + ')' : EW.fm(x)) + '\\cdot ' + EW.fm(r.ps[i])).join('+')}=${EW.fm(k.mu)}$.<br>${r.merke}`
+        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+      EW.mathe(rueck); h.geloest(); fertig();
+      if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
+    } else {
+      zeichne(winkel);
+      rueck.className = 'rueck schlecht';
+      rueck.innerHTML = diff > 0
+        ? 'Die Wippe kippt nach <b>rechts</b>: Rechts ist mehr Hebelwirkung. Schiebt den Punkt nach rechts.'
+        : 'Die Wippe kippt nach <b>links</b>: Links ist mehr Hebelwirkung. Schiebt den Punkt nach links.';
+      h.fehler();
+    }
+  });
+}
+EW.schnee();
+document.addEventListener('DOMContentLoaded', () => { EW.mathe(document.querySelector('.intro')); EW.runden('mu', RUNDEN, baue); });
+</script>
+</body>
+</html>

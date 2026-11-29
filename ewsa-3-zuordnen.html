@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Übung 3: Wer passt zu wem?</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="ewsa.css">
+</head>
+<body>
+<header><div class="in">
+  <img class="deko" src="bilder/stechpalme.webp" alt="">
+  <div><small>MA12 · Stochastik · 3.2 · Übung 3 von 3</small><h1>Wer passt zu wem? Histogramm und Kenngrößen</h1></div>
+</div><img class="glocke" src="bilder/schleife.webp" alt=""></header>
+<div class="girlande"></div>
+<main>
+<div class="intro">
+  <p>Vier Histogramme, vier Wunschzettel mit Kenngrößen $(\mu;\,\sigma)$. Ordnet jedem Histogramm den passenden Zettel zu. Jeder Zettel passt genau einmal.</p>
+  <p>Geht schlau vor: Erst $\mu$ abschätzen (Wippe aus Übung 1), dann bei gleichem $\mu$ die Streuung vergleichen (Übung 2). Rechnen ist erlaubt, aber meist nicht nötig.</p>
+</div>
+<nav class="runden" id="runden" aria-label="Runden"></nav>
+<section class="karte" id="karte" aria-live="polite"></section>
+<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-2-streuung.html" style="color:var(--tanne)">Zurück zu Übung 2</a></p>
+</main>
+<footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
+<script src="ewsa.js"></script>
+<script>
+const RUNDEN = [
+ {kurz:'Rentiere', titel:'Rentier-Schlittentraining',
+  kontext:'Vier Rentiere üben das Einparken auf dem Dach. $X$ ist die Anzahl der Fehlversuche bei einer Landung.',
+  namen:['Komet','Blitz','Donner','Tänzer'],
+  vert:[{xs:[0,1,2,3,4],ps:[0,0.2,0.6,0.2,0]},{xs:[0,1,2,3,4],ps:[0.3,0.1,0.2,0.1,0.3]},{xs:[0,1,2,3,4],ps:[0.2,0.6,0.2,0,0]},{xs:[0,1,2,3,4],ps:[0,0.1,0.2,0.3,0.4]}],
+  zettel:[2,0,3,1], // Reihenfolge der Zettel A–D (Index der Verteilung)
+  tipps:['Schätzt zuerst $\\mu$: Drei Rentiere haben ein symmetrisches Histogramm, ihr $\\mu$ liegt in der Mitte. Bei Tänzer liegt viel Gewicht rechts.',
+         'Komet und Blitz haben beide $\\mu=2$. Wessen Wahrscheinlichkeit liegt weiter außen? Donner hat dieselbe Form wie Komet, nur verschoben: also dasselbe $\\sigma$.']},
+ {kurz:'Sterne', titel:'Basteln für den Adventsbasar',
+  kontext:'Vier Bastelgruppen falten Sterne. $X$ ist die Anzahl der Sterne, die ein zufällig gewähltes Kind in einer Stunde schafft.',
+  namen:['Gruppe Zimt','Gruppe Nuss','Gruppe Kerze','Gruppe Punsch'],
+  vert:[{xs:[0,1,2,3,4],ps:[0.1,0.1,0.6,0.1,0.1]},{xs:[0,1,2,3,4],ps:[0.05,0.05,0.1,0.3,0.5]},{xs:[0,1,2,3,4],ps:[0.5,0.3,0.1,0.05,0.05]},{xs:[0,1,2,3,4],ps:[0.4,0.05,0.1,0.05,0.4]}],
+  zettel:[3,1,0,2],
+  tipps:['Zwei Zettel haben dasselbe $\\sigma\\approx1{,}11$, aber verschiedenes $\\mu$. Welche zwei Histogramme sind Spiegelbilder voneinander?',
+         'Nuss und Kerze sind Spiegelbilder: gleiche Streuung, aber $\\mu$ einmal rechts, einmal links. Zimt und Punsch haben beide $\\mu=2$; bei Punsch liegt fast alles ganz außen.']}
+];
+const ZB = ['A', 'B', 'C', 'D'];
+
+function baue(r, karte, fertig, weiter) {
+  const k = r.vert.map(v => EW.kenn(v.xs, v.ps));
+  const zText = r.zettel.map(i => `$\\mu=${EW.fm(k[i].mu)};\\ \\sigma\\approx${EW.fmFix(k[i].sigma, 2)}$`);
+  let geloest = false;
+  karte.innerHTML = `<h2>${r.titel}</h2><p class="kontext">${r.kontext}</p>
+    <p style="margin:6px 0 2px"><b>Die Wunschzettel:</b></p>
+    <div class="kaertchen">${zText.map((t, j) => `<span>${ZB[j]}: ${t}</span>`).join('')}</div>
+    <div class="gitter" id="g"></div>
+    <div class="zeile"><button class="btn" type="button" id="pruef">Prüfen</button></div>
+    <div class="rueck" id="rueck" role="status"></div><div id="hilfe"></div>`;
+  const g = karte.querySelector('#g'), rueck = karte.querySelector('#rueck');
+  const farben = ['#B3282D', '#2F7A52', '#C9952B', '#8C1D22'];
+  r.vert.forEach((v, i) => {
+    const d = document.createElement('div'); d.className = 'mini';
+    d.innerHTML = `<h3>${r.namen[i]}</h3>` + EW.histo({xs: v.xs, ps: v.ps, xmin: -0.7, xmax: 4.7, ymax: 0.6, w: 320, h: 210, farbe: farben[i], beschr: 'Histogramm ' + r.namen[i]})
+      + `<label class="sr" for="s${i}">Zettel für ${r.namen[i]}</label><select id="s${i}"><option value="">Zettel wählen …</option>${ZB.map(z => `<option value="${z}">Zettel ${z}</option>`).join('')}</select><div class="info"></div>`;
+    g.append(d);
+  });
+  const loes = r.vert.map((v, i) => `${r.namen[i]}: Zettel ${ZB[r.zettel.indexOf(i)]} ($\\mu=${EW.fm(k[i].mu)};\\ \\sigma\\approx${EW.fmFix(k[i].sigma, 2)}$)`).join('<br>');
+  const h = EW.hilfen(karte.querySelector('#hilfe'), r.tipps, loes);
+  karte.querySelector('#pruef').addEventListener('click', () => {
+    if (geloest) return;
+    const sel = [...g.querySelectorAll('select')].map(s => s.value);
+    if (sel.some(v => !v)) { rueck.className = 'rueck schlecht'; rueck.textContent = 'Wählt für jedes Histogramm einen Zettel aus.'; return; }
+    let n = 0;
+    [...g.querySelectorAll('.mini')].forEach((m, i) => {
+      const ok = sel[i] === ZB[r.zettel.indexOf(i)];
+      m.classList.remove('richtig', 'falsch'); m.classList.add(ok ? 'richtig' : 'falsch');
+      m.querySelector('.info').textContent = ok ? '✓ passt' : '✗ passt nicht';
+      if (ok) n++;
+    });
+    if (n === 4) {
+      geloest = true;
+      g.querySelectorAll('select').forEach(s => s.disabled = true);
+      rueck.className = 'rueck gut';
+      rueck.innerHTML = '<b>Alles richtig zugeordnet!</b> Merkt euch: $\\mu$ sagt, <i>wo</i> die Verteilung liegt, $\\sigma$, <i>wie breit</i> sie streut. Verschieben ändert nur $\\mu$, Spiegeln ändert $\\mu$, aber nicht $\\sigma$.'
+        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+      EW.mathe(rueck); h.geloest(); fertig();
+      if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
+    } else {
+      rueck.className = 'rueck schlecht';
+      rueck.textContent = `${n} von 4 passen. Ändert die rot umrandeten.`;
+      h.fehler();
+    }
+  });
+}
+EW.schnee();
+document.addEventListener('DOMContentLoaded', () => { EW.mathe(document.querySelector('.intro')); EW.runden('zuordnen', RUNDEN, baue); });
+</script>
+</body>
+</html>

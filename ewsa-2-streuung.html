@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Übung 2: Wer streut mehr?</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<link rel="stylesheet" href="ewsa.css">
+</head>
+<body>
+<header><div class="in">
+  <img class="deko" src="bilder/stechpalme.webp" alt="">
+  <div><small>MA12 · Stochastik · 3.2 · Übung 2 von 3</small><h1>Wer streut mehr?</h1></div>
+</div><img class="glocke" src="bilder/kugel.webp" alt=""></header>
+<div class="girlande"></div>
+<main>
+<div class="intro">
+  <p>In jeder Runde haben alle drei Verteilungen <b>denselben Erwartungswert</b> $\mu$ (gestrichelte Linie). Sie unterscheiden sich nur in der <b>Streuung</b>.</p>
+  <p>Klickt die Histogramme in der richtigen Reihenfolge an: zuerst das mit der <b>kleinsten</b> Standardabweichung $\sigma$, zuletzt das mit der größten. Nicht rechnen, nur schauen und begründen! Ein zweiter Klick nimmt die Auswahl zurück.</p>
+</div>
+<nav class="runden" id="runden" aria-label="Runden"></nav>
+<section class="karte" id="karte" aria-live="polite"></section>
+<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-1-mu.html" style="color:var(--tanne)">Zurück zu Übung 1</a> · <a href="ewsa-3-zuordnen.html" style="color:var(--tanne)">Weiter zu Übung 3</a></p>
+</main>
+<footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
+<script src="ewsa.js"></script>
+<script>
+const RUNDEN = [
+ {kurz:'Mandeln', titel:'Mandeln im Lebkuchen',
+  kontext:'Drei Bäckereien verkaufen Lebkuchen. $X$ ist die Anzahl der Mandeln auf einem zufällig gekauften Lebkuchen.',
+  namen:['Bäckerei Stern','Bäckerei Glocke','Bäckerei Schnee'],
+  vert:[{xs:[1,2,3,4,5],ps:[0.1,0.2,0.4,0.2,0.1]},{xs:[1,2,3,4,5],ps:[0.3,0.1,0.2,0.1,0.3]},{xs:[1,2,3,4,5],ps:[0,0.1,0.8,0.1,0]}],
+  tipps:['Schaut, wie viel Wahrscheinlichkeit <b>weit weg</b> von $\\mu=3$ liegt, also bei 1 und 5.',
+         'Bei Bäckerei Schnee liegt fast alles direkt bei $\\mu$. Bei Bäckerei Glocke liegt mehr als die Hälfte ganz außen.'],
+  merke:'Je mehr Wahrscheinlichkeit weit von $\\mu$ entfernt liegt, desto größer ist $\\sigma$.'},
+ {kurz:'Glühwein', titel:'Wartezeit am Punschstand',
+  kontext:'Auf dem Weihnachtsmarkt gibt es drei Punschstände. $X$ ist die Wartezeit in Minuten.',
+  namen:['Stand A','Stand B','Stand C'],
+  vert:[{xs:[2,3,4,5,6],ps:[0.2,0.2,0.2,0.2,0.2]},{xs:[2,3,4,5,6],ps:[0.05,0.15,0.6,0.15,0.05]},{xs:[2,3,4,5,6],ps:[0.4,0.1,0,0.1,0.4]}],
+  tipps:['Alle drei Stände haben im Mittel 4 Minuten Wartezeit. Bei welchem Stand kann man sich am besten darauf verlassen?',
+         'Bei Stand C wartet man entweder sehr kurz oder sehr lang, fast nie 4 Minuten. Die gleichmäßige Verteilung liegt dazwischen.'],
+  merke:'$\\sigma$ misst, wie stark die Werte typischerweise vom Mittel abweichen. Kleine Streuung heißt: gut planbar.'},
+ {kurz:'Knifflig', titel:'Knifflig: Punkte beim Wichtelspiel',
+  kontext:'Drei Wichtelspiele vergeben Punkte. $X$ ist die Punktzahl einer zufällig gewählten Runde. Achtung, hier kann der Blick täuschen!',
+  namen:['Spiel Rot','Spiel Grün','Spiel Gold'],
+  vert:[{xs:[2,4],ps:[0.5,0.5]},{xs:[0,1,2,3,4,5,6],ps:[0.02,0.03,0.1,0.7,0.1,0.03,0.02]},{xs:[1,2,3,4,5],ps:[0.2,0.2,0.2,0.2,0.2]}],
+  tipps:['Die <b>Breite</b> des Histogramms allein entscheidet nicht. Spiel Grün reicht von 0 bis 6, aber wie viel Wahrscheinlichkeit liegt wirklich außen?',
+         'Bei Spiel Rot ist <b>jeder</b> Wert genau 1 von $\\mu$ entfernt. Bei Spiel Grün liegen $70\\,\\%$ direkt auf $\\mu$, die Ausreißer sind sehr selten. Vergleicht so die typische Abweichung.'],
+  merke:'Seltene Ausreißer erhöhen $\\sigma$ nur wenig. Entscheidend ist, wie viel Wahrscheinlichkeit wie weit von $\\mu$ weg liegt, nicht wie breit das Histogramm ist.'}
+];
+
+function baue(r, karte, fertig, weiter) {
+  const k = r.vert.map(v => EW.kenn(v.xs, v.ps));
+  const xmin = Math.min(...r.vert.flatMap(v => v.xs)) - 0.7, xmax = Math.max(...r.vert.flatMap(v => v.xs)) + 0.7;
+  const ymax = Math.ceil(Math.max(...r.vert.flatMap(v => v.ps)) * 10 + 0.001) / 10;
+  const richtig = [0, 1, 2].sort((a, b) => k[a].sigma - k[b].sigma);
+  let wahl = [], geloest = false;
+  karte.innerHTML = `<h2>${r.titel}</h2><p class="kontext">${r.kontext}</p>
+    <div class="gitter" id="g"></div>
+    <div class="zeile"><button class="btn" type="button" id="pruef">Prüfen</button>
+    <button class="btn zweit" type="button" id="neu">Auswahl löschen</button></div>
+    <div class="rueck" id="rueck" role="status"></div><div id="hilfe"></div>`;
+  const g = karte.querySelector('#g'), rueck = karte.querySelector('#rueck');
+  const farben = ['#B3282D', '#2F7A52', '#C9952B'];
+  const zeichne = (zeigeBand) => {
+    g.innerHTML = '';
+    r.vert.forEach((v, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mini';
+      const pos = wahl.indexOf(i);
+      if (pos >= 0) b.classList.add('gewaehlt');
+      if (geloest) b.classList.add('richtig');
+      b.setAttribute('aria-pressed', pos >= 0 ? 'true' : 'false');
+      b.innerHTML = `<span class="marke">${pos + 1}</span><h3>${r.namen[i]}</h3>`
+        + EW.histo({xs: v.xs, ps: v.ps, xmin, xmax, ymax, w: 320, h: 210, farbe: farben[i], mu: k[i].mu, band: zeigeBand, beschr: 'Histogramm ' + r.namen[i]})
+        + `<div class="info">${geloest ? '$\\sigma\\approx' + EW.fmFix(k[i].sigma, 2) + '$' : '&nbsp;'}</div>`;
+      b.addEventListener('click', () => {
+        if (geloest) return;
+        const p = wahl.indexOf(i);
+        if (p >= 0) wahl.splice(p, 1); else if (wahl.length < 3) wahl.push(i);
+        zeichne(false);
+      });
+      g.append(b);
+    });
+    EW.mathe(g);
+  };
+  zeichne(false);
+  const loes = 'Von klein nach groß: ' + richtig.map(i => `${r.namen[i]} ($\\sigma\\approx${EW.fmFix(k[i].sigma, 2)}$)`).join(' &lt; ') + '.<br>' + r.merke;
+  const h = EW.hilfen(karte.querySelector('#hilfe'), r.tipps, loes);
+  karte.querySelector('#neu').addEventListener('click', () => { if (!geloest) { wahl = []; zeichne(false); } });
+  karte.querySelector('#pruef').addEventListener('click', () => {
+    if (geloest) return;
+    if (wahl.length < 3) { rueck.className = 'rueck schlecht'; rueck.textContent = 'Klickt alle drei Histogramme der Reihe nach an.'; return; }
+    if (wahl.every((x, i) => x === richtig[i])) {
+      geloest = true; zeichne(true);
+      rueck.className = 'rueck gut';
+      rueck.innerHTML = `<b>Richtig!</b> Der goldene Streifen zeigt den Bereich von $\\mu-\\sigma$ bis $\\mu+\\sigma$.<br>${r.merke}`
+        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+      EW.mathe(rueck); h.geloest(); fertig();
+      if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
+    } else {
+      const ersteRichtig = wahl[0] === richtig[0];
+      rueck.className = 'rueck schlecht';
+      rueck.innerHTML = ersteRichtig ? 'Das erste (kleinste Streuung) stimmt, die beiden anderen sind vertauscht.' : 'Noch nicht. Überlegt noch einmal, welche Verteilung am engsten um $\\mu$ liegt.';
+      EW.mathe(rueck); h.fehler(); wahl = []; zeichne(false);
+    }
+  });
+}
+EW.schnee();
+document.addEventListener('DOMContentLoaded', () => { EW.mathe(document.querySelector('.intro')); EW.runden('streuung', RUNDEN, baue); });
+</script>
+</body>
+</html>
