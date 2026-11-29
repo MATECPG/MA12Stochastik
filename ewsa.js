@@ -112,6 +112,35 @@ const EW = (() => {
     schreib(k, v) { try { localStorage.setItem('ma12-ewsa-' + k, JSON.stringify(v)); } catch (e) { } }
   };
 
+
+  /* Lichterkette über alle drei Übungen: jede gelöste Runde = ein Licht */
+  const UEB = [
+    {key: 'mu', seite: 'ewsa-1-mu.html', n: 4, farbe: '#E8443A', name: 'Übung 1'},
+    {key: 'streuung', seite: 'ewsa-2-streuung.html', n: 3, farbe: '#3FBF6E', name: 'Übung 2'},
+    {key: 'zuordnen', seite: 'ewsa-3-zuordnen.html', n: 2, farbe: '#F2C230', name: 'Übung 3'}
+  ];
+  function kette(neu) {
+    const el = document.getElementById('kette'); if (!el) return;
+    let an = 0, gesamt = 0, html = '', k = 0;
+    UEB.forEach(u => {
+      const st = speicher.lies(u.key);
+      for (let i = 0; i < u.n; i++, k++) {
+        const lit = !!st[i]; gesamt++; if (lit) an++;
+        const tief = [10, 22, 28, 22, 10][k % 5];
+        const cls = 'licht' + (lit ? ' an' : '') + (neu && neu.key === u.key && neu.i === i ? ' neu' : '');
+        const lbl = `${u.name}, Runde ${i + 1}: ${lit ? 'Licht leuchtet' : 'noch aus'}`;
+        html += `<a class="${cls}" href="${u.seite}#r${i + 1}" style="margin-top:${tief}px;--glanz:${u.farbe};animation-delay:${(k * 0.37) % 2}s" aria-label="${lbl}" title="${lbl}">
+          <svg viewBox="0 0 24 38" aria-hidden="true"><rect x="8" y="0" width="8" height="8" rx="1.5" fill="#3B3B3B"/>
+          <path d="M12 7 C3 13 3 26 12 37 C21 26 21 13 12 7 Z" fill="${lit ? u.farbe : '#6E7D74'}" stroke="${lit ? '#FFF6D6' : '#4C5A51'}" stroke-width="1"/>
+          <ellipse cx="9" cy="18" rx="2" ry="4.5" fill="#fff" opacity="${lit ? .55 : .25}"/></svg></a>`;
+      }
+    });
+    el.innerHTML = `<svg class="draht" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q10 26 20 6 Q30 26 40 6 Q50 26 60 6 Q70 26 80 6 Q90 26 100 4" fill="none" stroke="#2B2B2B" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="lichter">${html}</div>
+      <p class="zaehler"><b>${an} von ${gesamt}</b> Lichtern leuchten${an === gesamt ? ' · Die Kette leuchtet komplett! Frohe Weihnachten!' : ''}</p>`;
+    el.classList.toggle('komplett', an === gesamt);
+  }
+
   /* Runden-Navigation: runden = Array, baue(i, karte, fertig) */
   function runden(key, liste, baue) {
     const nav = document.getElementById('runden'), karte = document.getElementById('karte');
@@ -128,15 +157,18 @@ const EW = (() => {
         nav.append(b);
       });
     };
-    const fertig = i => { stand[i] = 1; speicher.schreib(key, stand); zeichneNav(); };
+    const fertig = i => { stand[i] = 1; speicher.schreib(key, stand); zeichneNav(); kette({key, i}); };
     const zeige = i => {
       akt = i; zeichneNav(); karte.innerHTML = '';
       baue(liste[i], karte, () => fertig(i), i < liste.length - 1 ? () => zeige(i + 1) : null);
       mathe(karte);
     };
-    zeige(0);
+    const m = /^#r(\d+)$/.exec(location.hash || '');
+    zeige(m && +m[1] >= 1 && +m[1] <= liste.length ? +m[1] - 1 : 0);
+    kette();
+    window.addEventListener('hashchange', () => { const h = /^#r(\d+)$/.exec(location.hash || ''); if (h && +h[1] >= 1 && +h[1] <= liste.length) zeige(+h[1] - 1); });
   }
 
-  return { fmt, fm, fmFix, fmtFix, kenn, histo, hilfen, mathe, schnee, runden };
+  return { kette, fmt, fm, fmFix, fmtFix, kenn, histo, hilfen, mathe, schnee, runden };
 })();
 

@@ -14,7 +14,7 @@
   <img class="deko" src="bilder/stechpalme.webp" alt="">
   <div><small>MA12 · Stochastik · 3.2 · Übung 1 von 3</small><h1>Wo liegt μ? Die Plätzchen-Wippe</h1></div>
 </div><img class="glocke" src="bilder/glocken.webp" alt=""></header>
-<div class="girlande"></div>
+<div id="kette"></div>
 <main>
 <div class="intro">
   <p>Stellt euch jedes Histogramm als <b>Wippe</b> vor: Die Balken sind Gewichte, so schwer wie ihre Wahrscheinlichkeit. Der Erwartungswert $\mu$ ist genau der Punkt, an dem die Wippe im Gleichgewicht ist.</p>
@@ -22,7 +22,7 @@
 </div>
 <nav class="runden" id="runden" aria-label="Runden"></nav>
 <section class="karte" id="karte" aria-live="polite"></section>
-<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-2-streuung.html" style="color:var(--tanne)">Weiter zu Übung 2</a></p>
+<nav class="seitennav" aria-label="Seiten"><a class="zurueck" href="ewsa-uebungen.html">← Übersicht</a><a class="vor" href="ewsa-2-streuung.html">Weiter zu Übung 2 →</a></nav>
 </main>
 <footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
 <script src="ewsa.js"></script>
@@ -84,7 +84,7 @@ function baue(r, karte, fertig, weiter) {
       geloest = true; zeichne(0, k.mu);
       rueck.className = 'rueck gut';
       rueck.innerHTML = `<b>Gleichgewicht!</b> Genau ist $\\mu=${r.xs.map((x, i) => (x < 0 ? '(' + EW.fm(x) + ')' : EW.fm(x)) + '\\cdot ' + EW.fm(r.ps[i])).join('+')}=${EW.fm(k.mu)}$.<br>${r.merke}`
-        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+        + (weiter ? `<div class="zeile"><button class="btn gross" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft!</b></p><div class="seitennav" style="justify-content:flex-start"><a class="vor" href="ewsa-2-streuung.html">Weiter zu Übung 2 →</a></div>');
       EW.mathe(rueck); h.geloest(); fertig();
       if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
     } else {

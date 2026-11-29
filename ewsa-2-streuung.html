@@ -14,7 +14,7 @@
   <img class="deko" src="bilder/stechpalme.webp" alt="">
   <div><small>MA12 · Stochastik · 3.2 · Übung 2 von 3</small><h1>Wer streut mehr?</h1></div>
 </div><img class="glocke" src="bilder/kugel.webp" alt=""></header>
-<div class="girlande"></div>
+<div id="kette"></div>
 <main>
 <div class="intro">
   <p>In jeder Runde haben alle drei Verteilungen <b>denselben Erwartungswert</b> $\mu$ (gestrichelte Linie). Sie unterscheiden sich nur in der <b>Streuung</b>.</p>
@@ -22,7 +22,7 @@
 </div>
 <nav class="runden" id="runden" aria-label="Runden"></nav>
 <section class="karte" id="karte" aria-live="polite"></section>
-<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-1-mu.html" style="color:var(--tanne)">Zurück zu Übung 1</a> · <a href="ewsa-3-zuordnen.html" style="color:var(--tanne)">Weiter zu Übung 3</a></p>
+<nav class="seitennav" aria-label="Seiten"><a class="zurueck" href="ewsa-1-mu.html">← Übung 1</a><a class="vor" href="ewsa-3-zuordnen.html">Weiter zu Übung 3 →</a></nav>
 </main>
 <footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
 <script src="ewsa.js"></script>
@@ -96,7 +96,7 @@ function baue(r, karte, fertig, weiter) {
       geloest = true; zeichne(true);
       rueck.className = 'rueck gut';
       rueck.innerHTML = `<b>Richtig!</b> Der goldene Streifen zeigt den Bereich von $\\mu-\\sigma$ bis $\\mu+\\sigma$.<br>${r.merke}`
-        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+        + (weiter ? `<div class="zeile"><button class="btn gross" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft!</b></p><div class="seitennav" style="justify-content:flex-start"><a class="vor" href="ewsa-3-zuordnen.html">Weiter zu Übung 3 →</a></div>');
       EW.mathe(rueck); h.geloest(); fertig();
       if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
     } else {

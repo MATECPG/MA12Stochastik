@@ -14,7 +14,7 @@
   <img class="deko" src="bilder/stechpalme.webp" alt="">
   <div><small>MA12 · Stochastik · 3.2 · Übung 3 von 3</small><h1>Wer passt zu wem? Histogramm und Kenngrößen</h1></div>
 </div><img class="glocke" src="bilder/schleife.webp" alt=""></header>
-<div class="girlande"></div>
+<div id="kette"></div>
 <main>
 <div class="intro">
   <p>Vier Histogramme, vier Wunschzettel mit Kenngrößen $(\mu;\,\sigma)$. Ordnet jedem Histogramm den passenden Zettel zu. Jeder Zettel passt genau einmal.</p>
@@ -22,7 +22,7 @@
 </div>
 <nav class="runden" id="runden" aria-label="Runden"></nav>
 <section class="karte" id="karte" aria-live="polite"></section>
-<p class="hinweis"><a href="ewsa-uebungen.html" style="color:var(--tanne)">Zur Übersicht</a> · <a href="ewsa-2-streuung.html" style="color:var(--tanne)">Zurück zu Übung 2</a></p>
+<nav class="seitennav" aria-label="Seiten"><a class="zurueck" href="ewsa-2-streuung.html">← Übung 2</a><a class="vor" href="ewsa-uebungen.html">Zur Übersicht →</a></nav>
 </main>
 <footer>Mathematik Q12 · 3.2 Erwartungswert, Varianz und Standardabweichung</footer>
 <script src="ewsa.js"></script>
@@ -81,7 +81,7 @@ function baue(r, karte, fertig, weiter) {
       g.querySelectorAll('select').forEach(s => s.disabled = true);
       rueck.className = 'rueck gut';
       rueck.innerHTML = '<b>Alles richtig zugeordnet!</b> Merkt euch: $\\mu$ sagt, <i>wo</i> die Verteilung liegt, $\\sigma$, <i>wie breit</i> sie streut. Verschieben ändert nur $\\mu$, Spiegeln ändert $\\mu$, aber nicht $\\sigma$.'
-        + (weiter ? `<div class="zeile"><button class="btn" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft! Frohe Weihnachten!</b></p>');
+        + (weiter ? `<div class="zeile"><button class="btn gross" type="button" id="weiter">Nächste Runde ★</button></div>` : '<p><b>Alle Runden geschafft!</b></p><div class="seitennav" style="justify-content:flex-start"><a class="vor" href="ewsa-uebungen.html">Zur Übersicht →</a></div>');
       EW.mathe(rueck); h.geloest(); fertig();
       if (weiter) rueck.querySelector('#weiter').addEventListener('click', weiter);
     } else {
