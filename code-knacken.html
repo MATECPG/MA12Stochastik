@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Code knacken – Kugeln aus dem Säckchen</title>
+<script src="kugeln.js"></script>
+<style>
+:root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
+  --gut:#2E8B57;--guthg:#e8f5ee;--falsch:#B3261E;--falschhg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.5;background-color:var(--papier);
+  background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);background-size:20px 20px}
+header{background:var(--kopf);color:#fff;padding:20px 16px 16px}
+header .in{max-width:820px;margin:0 auto}
+header small{display:block;opacity:.9;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-weight:400;font-size:1.6rem;line-height:1.2}
+main{max-width:820px;margin:0 auto;padding:14px 16px 60px}
+.karte{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:16px 18px;margin:12px 0}
+h2{color:var(--dunkel);font-size:1.15rem;margin:0 0 8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tabs button{background:var(--infohg);border:2px solid #e3cbb9;border-radius:10px;padding:10px;cursor:pointer;font-size:1rem;color:var(--text);line-height:1.3}
+.tabs button b{display:block;color:var(--dunkel);font-size:1.08rem}
+.tabs button.aktiv{border-color:var(--akzent);background:#fff;box-shadow:0 0 0 2px var(--akzent) inset}
+.tabs button .ok{color:var(--gut);font-weight:bold}
+.regel{background:var(--infohg);border-left:4px solid var(--akzent);padding:8px 12px;border-radius:6px;margin:6px 0 12px}
+.legende{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;color:var(--muted);margin:4px 0 10px}
+.pin{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;border:2px solid #333}
+.pin.s{background:#222}.pin.w{background:#fff}.pin.l{border-color:#d6cfc7;background:transparent}
+.brett{display:flex;flex-direction:column;gap:6px}
+.zeile{display:grid;grid-template-columns:34px auto 1fr;align-items:center;gap:12px;padding:4px 8px;border-radius:8px}
+.zeile.jetzt{background:var(--infohg)}
+.zeile .nr{color:var(--muted);font-size:.9rem;text-align:right}
+.plaetze{display:flex;gap:8px}
+.platz{width:52px;height:52px;border-radius:50%;border:2px dashed #d3c4b7;display:flex;align-items:center;justify-content:center;background:#fff;padding:0;cursor:default}
+.zeile.jetzt .platz{border-color:var(--akzent);cursor:pointer}
+.platz.voll{border:0;background:transparent}
+.platz svg{width:52px;height:52px}
+.pins{display:flex;gap:5px;align-items:center}
+.vorrat{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 6px}
+.vorrat button{background:none;border:2px solid transparent;border-radius:12px;padding:4px 4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:.8rem;color:var(--muted);width:84px}
+.vorrat button:hover:not(:disabled){border-color:#e3cbb9;background:#fff}
+.vorrat button:disabled{opacity:.3;cursor:not-allowed}
+.aktionen{display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.knopf{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
+.knopf:hover:not(:disabled){background:var(--dunkel)}
+.knopf:disabled{opacity:.4;cursor:default}
+.knopf.hell{background:#fff;color:var(--dunkel);border:1px solid #e3cbb9}
+.meldung{display:none;margin-top:14px;padding:10px 14px;border-radius:8px}
+.meldung.gut{display:block;background:var(--guthg);border-left:4px solid var(--gut)}
+.meldung.schlecht{display:block;background:var(--falschhg);border-left:4px solid var(--falsch)}
+.code{display:inline-flex;gap:6px;vertical-align:middle;margin-left:6px}
+.code svg{width:44px;height:44px}
+.frage{display:none}
+.frage input{font-size:1.05rem;width:110px;padding:6px 8px;border:1px solid #cdbfb3;border-radius:6px}
+.tipp{display:none;margin-top:8px;padding:8px 12px;background:#fff8e6;border-left:4px solid #E3A72F;border-radius:6px}
+.hinweis{color:var(--muted);font-size:.92rem}
+footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.platz,.platz svg{width:42px;height:42px}.vorrat button{width:68px}.zeile{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>MA12 · Stochastik · 3.3 Ziehen aus einer Urne</small>
+  <h1>Code knacken – Kugeln aus dem Säckchen</h1>
+</div></header>
+<main>
+<p class="hinweis">Im Säckchen liegen 7 Holzkugeln. Nacheinander werden 3 Kugeln blind gezogen: Diese Abfolge ist der geheime Code. Knackt ihn mit höchstens 8 Versuchen!<br>Tippt unten eine Kugel an, um sie auf den nächsten freien Platz zu legen. Eine gelegte Kugel tippt ihr an, um sie wieder zu entfernen.</p>
+
+<div class="tabs" id="tabs">
+  <button data-r="1"><b>Runde 1</b>mit Zurücklegen <span class="ok" id="ok1"></span></button>
+  <button data-r="2"><b>Runde 2</b>ohne Zurücklegen <span class="ok" id="ok2"></span></button>
+</div>
+
+<div class="karte">
+  <div class="regel" id="regel"></div>
+  <div class="legende">
+    <span><span class="pin s"></span> richtige Kugel am richtigen Platz</span>
+    <span><span class="pin w"></span> richtige Kugel am falschen Platz</span>
+  </div>
+  <div class="brett" id="brett"></div>
+  <div class="vorrat" id="vorrat"></div>
+  <div class="aktionen">
+    <button class="knopf hell" id="loeschen">Zeile leeren</button>
+    <button class="knopf" id="pruefen" disabled>Versuch prüfen</button>
+  </div>
+  <div class="meldung" id="meldung"></div>
+  <div class="aktionen"><button class="knopf hell" id="neu" style="display:none">Neuen Code ziehen</button></div>
+</div>
+
+<div class="karte frage" id="frage">
+  <h2 id="frageTitel"></h2>
+  <p id="frageText"></p>
+  <p><input id="antwort" inputmode="numeric" autocomplete="off" aria-label="Anzahl der Codes"> <button class="knopf" id="antwortPruefen">Prüfen</button></p>
+  <div class="tipp" id="tipp"></div>
+  <div class="meldung" id="frageMeldung"></div>
+</div>
+
+<div class="karte frage" id="vergleich">
+  <h2>Vergleich der beiden Runden</h2>
+  <p>Begründet: In welcher Runde ist der Code leichter zu knacken? Was macht das Zurücklegen aus?</p>
+  <button class="knopf hell" id="vergleichZeigen">Auflösung zeigen</button>
+  <div class="meldung" id="vergleichText"></div>
+</div>
+</main>
+<footer>MA12 · 3.3 Ziehen aus einer Urne · Einstieg Fall 1 und Fall 2</footer>
+
+<script>
+const VERSUCHE = 8, LAENGE = 3;
+const RUNDEN = {
+  1: {regel: '<b>Runde 1 – mit Zurücklegen:</b> Nach jedem Zug wird die Kugel notiert und wieder ins Säckchen gelegt. Eine Kugel kann also mehrfach im Code vorkommen, zum Beispiel rot – rot – gelb.',
+      mitZ: true, anzahl: 343,
+      tipps: ['Wie viele Kugeln stehen für den 1. Platz zur Wahl? Und wie viele für den 2. und den 3. Platz, wenn jede Kugel zurückgelegt wird?',
+              'Für jeden der 3 Plätze gibt es 7 Möglichkeiten. Multipliziert.'],
+      loesung: '7 · 7 · 7 = 7³ = 343 mögliche Codes.'},
+  2: {regel: '<b>Runde 2 – ohne Zurücklegen:</b> Die gezogenen Kugeln bleiben draußen. Keine Kugel kann doppelt im Code vorkommen, deshalb darf auch in eurem Versuch keine Kugel doppelt stehen.',
+      mitZ: false, anzahl: 210,
+      tipps: ['Wie viele Kugeln stehen für den 1. Platz zur Wahl? Wie viele liegen beim 2. Zug noch im Säckchen, wie viele beim 3. Zug?',
+              'Für den 1. Platz gibt es 7, für den 2. noch 6 und für den 3. noch 5 Möglichkeiten. Multipliziert.'],
+      loesung: '7 · 6 · 5 = 210 mögliche Codes.'}
+};
+const S = {1: null, 2: null}; // Zustand je Runde
+let runde = 1;
+const $ = id => document.getElementById(id);
+
+function ziehe(mitZ){
+  const sack = KUGELN.map(k => k.id), code = [];
+  for (let i = 0; i < LAENGE; i++){
+    const j = Math.floor(Math.random() * sack.length);
+    code.push(sack[j]);
+    if (!mitZ) sack.splice(j, 1);
+  }
+  return code;
+}
+function neuerZustand(r){
+  return {code: ziehe(RUNDEN[r].mitZ), versuche: [], aktuell: [], fertig: false, gewonnen: false,
+          frageFertig: S[r] ? S[r].frageFertig : false, richtig: S[r] ? S[r].richtig : false, fehl: S[r] ? S[r].fehl : 0};
+}
+function bewerte(code, versuch){
+  let s = 0, w = 0; const rc = {}, rv = {};
+  for (let i = 0; i < LAENGE; i++){
+    if (code[i] === versuch[i]) s++;
+    else { rc[code[i]] = (rc[code[i]]||0) + 1; rv[versuch[i]] = (rv[versuch[i]]||0) + 1; }
+  }
+  for (const k in rv) w += Math.min(rv[k], rc[k]||0);
+  return {s, w};
+}
+function pinsHTML(b){
+  let h = '';
+  for (let i = 0; i < b.s; i++) h += '<span class="pin s" title="richtige Kugel am richtigen Platz"></span>';
+  for (let i = 0; i < b.w; i++) h += '<span class="pin w" title="richtige Kugel am falschen Platz"></span>';
+  for (let i = b.s + b.w; i < LAENGE; i++) h += '<span class="pin l"></span>';
+  return h;
+}
+function name(id){ return KUGELN.find(k => k.id === id).name; }
+
+function zeichne(){
+  const z = S[runde], R = RUNDEN[runde];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('aktiv', +b.dataset.r === runde));
+  $('regel').innerHTML = R.regel;
+  // Brett
+  let h = '';
+  for (let i = 0; i < VERSUCHE; i++){
+    const v = z.versuche[i], jetzt = !z.fertig && i === z.versuche.length;
+    const kugeln = v ? v.kugeln : (jetzt ? z.aktuell : []);
+    let pl = '';
+    for (let p = 0; p < LAENGE; p++){
+      const k = kugeln[p];
+      pl += `<button class="platz${k ? ' voll' : ''}" data-p="${p}" ${jetzt && k ? '' : 'tabindex="-1"'} aria-label="${k ? name(k) + ' entfernen' : 'leerer Platz ' + (p+1)}">${k ? kugelSVG(k, 52) : ''}</button>`;
+    }
+    h += `<div class="zeile${jetzt ? ' jetzt' : ''}"><span class="nr">${i+1}.</span><div class="plaetze">${pl}</div><div class="pins">${v ? pinsHTML(v.b) : ''}</div></div>`;
+  }
+  $('brett').innerHTML = h;
+  document.querySelectorAll('.zeile.jetzt .platz.voll').forEach(b => b.onclick = () => { z.aktuell[+b.dataset.p] = null; aufraeumen(); zeichne(); });
+  // Vorrat
+  $('vorrat').innerHTML = KUGELN.map(k => {
+    const belegt = !R.mitZ && z.aktuell.includes(k.id);
+    return `<button data-k="${k.id}" ${z.fertig || belegt || voll() ? 'disabled' : ''}>${kugelSVG(k.id, 62)}<span>${k.name}</span></button>`;
+  }).join('');
+  document.querySelectorAll('#vorrat button').forEach(b => b.onclick = () => waehle(b.dataset.k));
+  $('pruefen').disabled = z.fertig || !voll();
+  $('loeschen').disabled = z.fertig || z.aktuell.filter(Boolean).length === 0;
+  // Meldung
+  const m = $('meldung');
+  if (z.fertig){
+    const codeH = '<span class="code">' + z.code.map(k => kugelSVG(k, 44)).join('') + '</span>';
+    m.className = 'meldung ' + (z.gewonnen ? 'gut' : 'schlecht');
+    m.innerHTML = (z.gewonnen ? `<b>Geknackt in ${z.versuche.length} ${z.versuche.length === 1 ? 'Versuch' : 'Versuchen'}!</b> Der Code war` : '<b>Leider nicht geknackt.</b> Der Code war') + codeH;
+    $('neu').style.display = '';
+  } else { m.className = 'meldung'; $('neu').style.display = 'none'; }
+  $('ok1').textContent = S[1] && S[1].frageFertig ? '✓' : '';
+  $('ok2').textContent = S[2] && S[2].frageFertig ? '✓' : '';
+  zeichneFrage();
+}
+function voll(){ const a = S[runde].aktuell; return a.length === LAENGE && a.every(Boolean); }
+function aufraeumen(){ const a = S[runde].aktuell; while (a.length && !a[a.length-1]) a.pop(); }
+function waehle(id){
+  const a = S[runde].aktuell;
+  let i = a.findIndex(x => !x); if (i < 0) i = a.length;
+  if (i >= LAENGE) return;
+  a[i] = id; zeichne();
+}
+$('loeschen').onclick = () => { S[runde].aktuell = []; zeichne(); };
+$('pruefen').onclick = () => {
+  const z = S[runde]; if (!voll()) return;
+  const b = bewerte(z.code, z.aktuell);
+  z.versuche.push({kugeln: z.aktuell.slice(), b});
+  z.aktuell = [];
+  if (b.s === LAENGE){ z.fertig = true; z.gewonnen = true; }
+  else if (z.versuche.length >= VERSUCHE){ z.fertig = true; }
+  zeichne();
+};
+$('neu').onclick = () => { S[runde] = neuerZustand(runde); zeichne(); };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { runde = +b.dataset.r; if (!S[runde]) S[runde] = neuerZustand(runde); $('antwort').value=''; zeichne(); });
+
+// Frage nach der Anzahl der Codes
+function zeichneFrage(){
+  const z = S[runde], R = RUNDEN[runde];
+  $('frage').style.display = z.fertig || z.frageFertig ? 'block' : 'none';
+  $('frageTitel').textContent = 'Runde ' + runde + ': Wie viele Codes gibt es?';
+  $('frageText').textContent = 'Bestimmt die Anzahl der verschiedenen Codes, die in dieser Runde ' + (R.mitZ ? 'mit' : 'ohne') + ' Zurücklegen gezogen werden können.';
+  const t = $('tipp'), fm = $('frageMeldung');
+  if (z.frageFertig){
+    fm.className = 'meldung ' + (z.richtig ? 'gut' : 'schlecht'); fm.innerHTML = (z.richtig ? '<b>Richtig!</b> ' : 'Das stimmt noch nicht. <b>Lösung:</b> ') + R.loesung; t.style.display = 'none';
+    $('antwort').disabled = $('antwortPruefen').disabled = true;
+  } else {
+    $('antwort').disabled = $('antwortPruefen').disabled = false;
+    if (z.fehl === 0){ fm.className = 'meldung'; t.style.display = 'none'; }
+    else {
+      t.style.display = 'block';
+      t.innerHTML = z.fehl >= 3 ? '<b>Lösung:</b> ' + R.loesung : '<b>Tipp ' + z.fehl + ':</b> ' + R.tipps[z.fehl - 1];
+    }
+  }
+  $('vergleich').style.display = S[1] && S[2] && S[1].frageFertig && S[2].frageFertig ? 'block' : 'none';
+}
+$('antwortPruefen').onclick = () => {
+  const z = S[runde], R = RUNDEN[runde];
+  const w = parseInt($('antwort').value.replace(/\D/g, ''), 10);
+  const fm = $('frageMeldung');
+  if (w === R.anzahl){ z.frageFertig = true; z.richtig = true; zeichne(); return; }
+  z.fehl++;
+  if (z.fehl >= 3) z.frageFertig = true;
+  fm.className = 'meldung schlecht'; fm.innerHTML = 'Das stimmt noch nicht.';
+  zeichneFrage();
+  if (z.frageFertig) zeichne();
+};
+$('antwort').addEventListener('keydown', e => { if (e.key === 'Enter') $('antwortPruefen').click(); });
+$('vergleichZeigen').onclick = () => {
+  const v = $('vergleichText'); v.className = 'meldung gut';
+  v.innerHTML = 'Mit Zurücklegen gibt es <b>7 · 7 · 7 = 343</b> Codes, ohne Zurücklegen nur <b>7 · 6 · 5 = 210</b>. Ohne Zurücklegen hat jeder weitere Platz eine Kugel weniger zur Auswahl, und jede Kugel, die ihr schon gefunden habt, scheidet für die anderen Plätze aus. Deshalb ist der Code in Runde 2 leichter zu knacken.';
+};
+S[1] = neuerZustand(1);
+zeichne();
+</script>
+</body>
+</html>
