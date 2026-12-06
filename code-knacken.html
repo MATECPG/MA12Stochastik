@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MA12 · Code knacken</title>
+<title>MA12 · Brain Break: Code knacken</title>
 <script src="kugeln.js"></script>
 <style>
 :root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
@@ -20,6 +20,7 @@ header small{opacity:.9;letter-spacing:.04em;text-transform:uppercase;font-size:
 .rtab{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:.5vh 1.2vw;font-size:1em;cursor:pointer}
 .rtab.aktiv{background:#fff;color:var(--dunkel);border-color:#fff;font-weight:bold}
 .rtab .ok{color:var(--gut)}
+.rtab b{margin-right:.2em}
 .regelknopf{background:none;border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:50%;width:2.2em;height:2.2em;font-size:1em;cursor:pointer;font-weight:bold}
 main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3vw;padding:1.6vh 3vw;max-width:1500px;width:100%;margin:0 auto}
 .brett{display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid #e6d8cd;border-radius:12px;padding:1vh 1.2vw;min-height:0}
@@ -76,10 +77,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3vw;pad
 </head>
 <body>
 <header>
-  <div><small>MA12 · 3.3 Ziehen aus einer Urne</small><h1>Code knacken</h1></div>
+  <div><small>MA12 · Brain Break</small><h1>Code knacken</h1></div>
   <div class="kopfknoepfe">
-    <button class="rtab" data-r="1">Runde 1 <span class="ok" id="ok1"></span></button>
-    <button class="rtab" data-r="2">Runde 2 <span class="ok" id="ok2"></span></button>
+    <button class="rtab" data-r="1"><b>Level 1</b> · Easy peasy lemon squeezy<span class="ok" id="ok1"></span></button>
+    <button class="rtab" data-r="2"><b>Level 2</b> · Difficult difficult lemon difficult<span class="ok" id="ok2"></span></button>
     <button class="regelknopf" id="regelAuf" title="Spielregeln" aria-label="Spielregeln anzeigen">?</button>
   </div>
 </header>
@@ -107,7 +108,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3vw;pad
     </div>
     <div class="meldung" id="meldung"></div>
     <div class="aktionen" id="nachRunde" style="display:none;margin-top:0">
-      <button class="knopf" id="frageAuf">Wie viele Codes gibt es?</button>
+      <button class="knopf" id="frageAuf" style="display:none">Wie viele Codes gibt es?</button>
       <button class="knopf hell" id="neu">Neuen Code ziehen</button>
     </div>
   </div>
@@ -123,7 +124,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3vw;pad
         <span class="pin s"></span> für jede richtige Kugel am richtigen Platz,<br>
         <span class="pin w"></span> für jede richtige Kugel am falschen Platz.<br>
         Wo die Rückmeldung steht, verrät nicht, welche Kugel gemeint ist.</li>
-      <li>Es gibt zwei Runden. Beobachtet beim Ziehen genau das Säckchen!</li>
+      <li><b>Level 1 – Easy peasy lemon squeezy:</b> Jede Kugel kommt im Code höchstens einmal vor.</li>
+      <li><b>Level 2 – Difficult difficult lemon difficult:</b> Jede Kugel darf im Code mehrmals vorkommen.</li>
     </ul>
     <div class="aktionen"><button class="knopf" id="regelZu">Los geht's!</button></div>
   </div>
@@ -149,16 +151,16 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:3vw;pad
 <script>
 const VERSUCHE = 8, LAENGE = 3;
 const RUNDEN = {
-  1: {mitZ: true, anzahl: 343,
+  2: {mitZ: true, anzahl: 343,
       tipps: ['Wie viele Kugeln lagen beim 1., 2. und 3. Zug jeweils im Säckchen?',
               'Die gezogene Kugel kam jedes Mal zurück ins Säckchen. Für jeden der 3 Plätze gab es also 7 Möglichkeiten. Multipliziert.'],
       loesung: '7 · 7 · 7 = 7³ = 343 mögliche Codes.'},
-  2: {mitZ: false, anzahl: 210,
+  1: {mitZ: false, anzahl: 210,
       tipps: ['Wie viele Kugeln lagen beim 1., 2. und 3. Zug jeweils im Säckchen?',
               'Die gezogenen Kugeln blieben draußen. Für den 1. Platz gab es 7, für den 2. noch 6 und für den 3. noch 5 Möglichkeiten. Multipliziert.'],
       loesung: '7 · 6 · 5 = 210 mögliche Codes.'}
 };
-const S = {1: null, 2: null};
+const S = {1: null, 2: null}, GEK = {1: false, 2: false};
 let runde = 1, animiert = false, gestartet = false;
 const $ = id => document.getElementById(id);
 const name = id => KUGELN.find(k => k.id === id).name;
@@ -205,10 +207,10 @@ function imSack(z){ return RUNDEN[runde].mitZ ? 7 : 7 - z.gezogen; }
 function zeichne(){
   const z = S[runde];
   document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('aktiv', +b.dataset.r === runde));
-  $('ok1').textContent = S[1] && S[1].frageFertig ? '✓' : '';
-  $('ok2').textContent = S[2] && S[2].frageFertig ? '✓' : '';
+  $('ok1').textContent = GEK[1] ? ' ✓' : '';
+  $('ok2').textContent = GEK[2] ? ' ✓' : '';
   $('sack').innerHTML = SACK + `<div class="zahl">${imSack(z)}</div>`;
-  $('sackinfo').textContent = animiert ? 'Es wird gezogen …' : (z.fertig ? 'Der geheime Code war:' : 'Der geheime Code:');
+  $('sackinfo').textContent = animiert ? 'Es wird gezogen …' : (z.fertig ? 'Der geheime Code war:' : (RUNDEN[runde].mitZ ? 'Der geheime Code (Kugeln dürfen mehrmals vorkommen):' : 'Der geheime Code (jede Kugel höchstens einmal):'));
   $('code').innerHTML = z.fertig
     ? z.code.map(k => kugelSVG(k, 60)).join('')
     : [0,1,2].map(i => `<div class="verdeckt${i < z.gezogen ? ' da' : ''}">?</div>`).join('');
@@ -267,7 +269,7 @@ $('pruefen').onclick = () => {
   const b = bewerte(z.code, z.aktuell);
   z.versuche.push({kugeln: z.aktuell.slice(), b});
   z.aktuell = [];
-  if (b.s === LAENGE){ z.fertig = true; z.gewonnen = true; }
+  if (b.s === LAENGE){ z.fertig = true; z.gewonnen = true; GEK[runde] = true; }
   else if (z.versuche.length >= VERSUCHE) z.fertig = true;
   zeichne();
 };
