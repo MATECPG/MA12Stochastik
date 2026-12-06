@@ -227,7 +227,7 @@ function zeichne(){
   $('brett').innerHTML = h;
   document.querySelectorAll('.zeile.jetzt .platz.voll').forEach(b => b.onclick = () => { z.aktuell[+b.dataset.p] = null; aufraeumen(); zeichne(); });
   const sperre = z.fertig || animiert || voll();
-  $('vorrat').innerHTML = KUGELN.map(k => `<button data-k="${k.id}" ${sperre ? 'disabled' : ''}>${kugelSVG(k.id, 60)}<span>${k.name}</span></button>`).join('');
+  $('vorrat').innerHTML = KUGELN.map(k => `<button data-k="${k.id}" ${sperre || (!RUNDEN[runde].mitZ && z.aktuell.includes(k.id)) ? 'disabled' : ''}>${kugelSVG(k.id, 60)}<span>${k.name}</span></button>`).join('');
   document.querySelectorAll('#vorrat button').forEach(b => b.onclick = () => waehle(b.dataset.k));
   $('pruefen').disabled = z.fertig || animiert || !voll();
   $('loeschen').disabled = z.fertig || animiert || !z.aktuell.some(Boolean);
