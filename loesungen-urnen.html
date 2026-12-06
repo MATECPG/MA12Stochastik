@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Tipps und Lösungen Urnenmodelle</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<style>
+:root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
+  --tipphg:#FFF6D6;--tipprand:#E0B400;--gut:#2E8B57;--guthg:#e8f5ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.55;background-color:var(--papier);
+  background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);background-size:20px 20px}
+header{background:var(--kopf);color:#fff;padding:20px 16px 16px}
+header .in{max-width:820px;margin:0 auto}
+header small{display:block;opacity:.9;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-weight:400;font-size:1.6rem;line-height:1.2}
+main{max-width:820px;margin:0 auto;padding:14px 16px 60px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+nav a{display:inline-block;padding:4px 10px;border-radius:14px;background:#fff;border:1px solid #e3cbb9;color:var(--dunkel);text-decoration:none;font-size:.92rem}
+nav a:hover{border-color:var(--akzent)}
+h2{color:var(--dunkel);font-size:1.15rem;margin:26px 0 6px;border-bottom:2px solid var(--dunkel);padding-bottom:3px}
+.karte{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:14px 16px;margin:12px 0;scroll-margin-top:12px}
+.karte.ziel{border:2px solid var(--akzent);box-shadow:0 0 0 4px rgba(196,80,28,.12)}
+.karte h3{margin:0 0 4px;font-size:1.05rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.karte h3 .niv{font-weight:400;font-size:.85rem;color:var(--dunkel);white-space:nowrap}
+.thema{color:var(--muted);font-size:.93rem;margin:0 0 8px}
+.schritt{display:none;margin-top:8px;padding:8px 12px;border-radius:6px}
+.schritt.offen{display:block}
+.tipp{background:var(--tipphg);border-left:4px solid var(--tipprand)}
+.loes{background:var(--guthg);border-left:4px solid var(--gut);overflow-x:auto}
+button{font-size:.98rem;padding:8px 16px;border-radius:7px;border:0;background:var(--akzent);color:#fff;cursor:pointer;margin-top:8px}
+button:hover{background:var(--dunkel)}
+button.loesbtn{background:#fff;color:var(--gut);border:1.5px solid var(--gut)}
+button.loesbtn:hover{background:var(--guthg)}
+table.v{border-collapse:collapse;margin:6px 0}
+table.v td{border:1px solid #999;padding:3px 9px;text-align:center}
+table.v td:first-child{background:#eee}
+.hinweis{color:var(--muted);font-size:.92rem}
+.sym{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;vertical-align:-1px}
+.sym.halb{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.sym.voll{background:currentColor}
+.schritt>svg{max-width:340px;width:100%;height:auto;display:block;margin:6px 0}
+footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:520px){header h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>MA12 · Stochastik · Urnenmodelle: Ziehen aus einer Urne</small>
+  <h1>Tipps und Lösungen zu den gemischten Übungen</h1>
+</div></header>
+<main>
+<p class="hinweis">Erst selbst probieren! Nehmt nur so viele Tipps, wie ihr braucht. Die Lösung zum Vergleichen kommt ganz am Schluss.</p>
+<div class="karte" style="background:var(--infohg)"><b>Welcher Fall?</b> Fall 1: ohne Zurücklegen, ohne Reihenfolge: $\binom nk$ &nbsp;·&nbsp; Fall 2: mit Zurücklegen, mit Reihenfolge: $n^k$ &nbsp;·&nbsp; Fall 3: ohne Zurücklegen, mit Reihenfolge: $\frac{n!}{(n-k)!}$<br>
+Erklärvideos: <a href="https://mathemagazin.de/?v=14589-ziehen-aus-einer-urne-ohne-betrachtung-der-reihenfolge" style="color:var(--dunkel)">ohne Reihenfolge</a> · <a href="https://mathemagazin.de/?v=14586-ziehen-aus-einer-urne-mit-betrachtung-der-reihenfolge" style="color:var(--dunkel)">mit Reihenfolge</a> (Mathemagazin)</div>
+<nav id="nav"></nav>
+<div id="liste"></div>
+<p class="hinweis">Noch nicht genug? Weitere Übungen gibt es auf <a href="https://mathegym.de/arbeitsauftrag-id/142867/1" style="color:var(--dunkel)">MatheGym</a>.</p>
+</main>
+<footer>Mathematik Q12 · Geheft Urnenmodelle</footer>
+
+<script>
+const N={A:'<span class="sym"></span> Werkzeug',B:'<span class="sym halb"></span> Weitergedacht'};
+const A=[
+ {id:'1',niv:'B',titel:'Schafkopf',thema:'32 Karten, darunter 4 Ober; Herr Münster erhält 8 Karten. Gesucht: genau 3 der 4 Ober.',
+  tipps:['Die 8 Karten bekommt man „auf einmal“: Es kommt nicht auf die Reihenfolge an, und keine Karte kommt doppelt vor. Das ist Fall 1. Wie viele mögliche Blätter mit 8 Karten gibt es insgesamt?',
+         'Teilt die Karten in zwei Gruppen: 4 Ober und 28 andere Karten. Günstig: 3 der 4 Ober <b>und</b> 5 der 28 anderen Karten. Hypergeometrische Verteilung mit $N=32$, $K=4$, $n=8$, $k=3$.'],
+  loes:`Alle Blätter: $\\binom{32}{8}=10\\,518\\,300$<br>
+  Günstig: $\\binom43\\cdot\\binom{28}{5}=4\\cdot98\\,280=393\\,120$<br>
+  $P=\\dfrac{\\binom43\\cdot\\binom{28}{5}}{\\binom{32}{8}}=\\dfrac{393\\,120}{10\\,518\\,300}\\approx0{,}037=3{,}7\\,\\%$`},
+ {id:'2',niv:'A',titel:'Raten im Test',thema:'8 Fragen mit je 3 Antworten, genau eine ist richtig. Gesucht: volle Punktzahl durch Raten.',
+  tipps:['Bei jeder Frage wählt man eine von 3 Antworten. Antworten können sich bei verschiedenen Fragen „wiederholen“ und die Reihenfolge der Fragen ist fest: Fall 2.',
+         'Es gibt $3^8$ gleich wahrscheinliche Antwortmuster. Wie viele davon sind komplett richtig?'],
+  loes:`Alle Antwortmuster: $3^8=6561$, genau eines ist komplett richtig.<br>
+  $P=\\dfrac{1}{3^8}=\\dfrac{1}{6561}\\approx0{,}00015=0{,}015\\,\\%$`},
+ {id:'3',niv:'A',titel:'Morsezeichen',thema:'Zeichen aus Punkten und Strichen: a) genau 4 Symbole, b) höchstens 4 Symbole.',
+  tipps:['Jede Stelle ist Punkt oder Strich, Symbole dürfen sich wiederholen und die Reihenfolge zählt ($\\cdot-$ ist A, $-\\cdot$ ist N): Fall 2 mit $n=2$.',
+         'b) „Höchstens 4“ heißt: Zeichen mit 1, 2, 3 oder 4 Symbolen. Zählt jede Länge einzeln und addiert.'],
+  loes:`a) $2^4=16$ Zeichen<br>
+  b) $2^1+2^2+2^3+2^4=2+4+8+16=30$ Zeichen`},
+ {id:'4',niv:'A',titel:'Shuffle-Modus',thema:'Playlist mit 100 Titeln, darunter 4 Weihnachtslieder. Gesucht: Die 4 Weihnachtslieder kommen zuerst.',
+  tipps:['Im Shuffle-Modus kommt jeder Titel nur einmal, und es kommt auf die Reihenfolge an: Fall 3. Betrachtet nur die ersten 4 gespielten Titel: Wie viele Möglichkeiten gibt es dafür?',
+         'Alle Möglichkeiten: $100\\cdot99\\cdot98\\cdot97$. Günstig sind alle Reihenfolgen, in denen genau die 4 Weihnachtslieder vorne stehen, egal in welcher Reihenfolge: Das sind $4!$.'],
+  loes:`Alle Möglichkeiten für die ersten 4 Titel: $100\\cdot99\\cdot98\\cdot97=94\\,109\\,400$<br>
+  Günstig: $4!=24$<br>
+  $P=\\dfrac{24}{94\\,109\\,400}=\\dfrac{1}{3\\,921\\,225}\\approx2{,}6\\cdot10^{-7}$<br>
+  (Gleichwertig mit Fall 1: Nur die Menge der ersten 4 Titel zählt, also $P=\\dfrac{1}{\\binom{100}{4}}$.)`},
+ {id:'5',niv:'B',titel:'Glückszahlen im Lotto',thema:'4 Glückszahlen; Lotto „6 aus 49“. Gesucht: Alle 4 Glückszahlen sind unter den 6 gezogenen Zahlen.',
+  tipps:['Beim Lotto werden 6 Zahlen ohne Zurücklegen gezogen und die Reihenfolge ist egal: Fall 1. Insgesamt gibt es $\\binom{49}{6}$ mögliche Ziehungen.',
+         'Teilt die 49 Zahlen in die 4 Glückszahlen und die 45 übrigen. Günstig: alle 4 Glückszahlen <b>und</b> 2 der 45 übrigen Zahlen werden gezogen.'],
+  loes:`$P=\\dfrac{\\binom44\\cdot\\binom{45}{2}}{\\binom{49}{6}}=\\dfrac{1\\cdot990}{13\\,983\\,816}\\approx0{,}000071=0{,}0071\\,\\%$`},
+ {id:'6',niv:'B',titel:'Dönerbude',thema:'100 Bestellungen am Tag, davon 10 fehlerhaft; 8 Bestellungen der Gruppe. Gesucht: genau 2 stimmen nicht.',
+  tipps:['Stellt euch die 100 Bestellungen des Tages als Kugeln in einer Urne vor: 10 „fehlerhafte“ und 90 „richtige“. Eure Gruppe „zieht“ 8 davon, ohne Zurücklegen und ohne Reihenfolge: Fall 1.',
+         'Hypergeometrische Verteilung mit $N=100$, $K=10$, $n=8$, $k=2$: Günstig sind 2 der 10 fehlerhaften <b>und</b> 6 der 90 richtigen Bestellungen.'],
+  loes:`$P=\\dfrac{\\binom{10}{2}\\cdot\\binom{90}{6}}{\\binom{100}{8}}=\\dfrac{45\\cdot622\\,614\\,630}{186\\,087\\,894\\,300}\\approx0{,}151=15{,}1\\,\\%$`},
+ {id:'7',niv:'A',titel:'Computerzeichen',thema:'8 Stellen, jede zufällig 0 oder 1. a) keine 0, b) erste und letzte Ziffer 1, c) 0 und 1 abwechselnd.',
+  tipps:['Jede Stelle ist 0 oder 1, Ziffern dürfen sich wiederholen, die Reihenfolge zählt: Fall 2. Es gibt $2^8=256$ gleich wahrscheinliche Zeichen.',
+         'Zählt die günstigen Zeichen: a) nur ein Zeichen, b) zwei Stellen sind fest, die anderen 6 frei, c) Wie kann ein abwechselndes Zeichen beginnen?'],
+  loes:`a) Nur $11111111$: $P=\\dfrac{1}{256}\\approx0{,}39\\,\\%$<br>
+  b) $P=\\dfrac{2^6}{2^8}=\\dfrac{64}{256}=\\dfrac14=25\\,\\%$<br>
+  c) Nur $01010101$ und $10101010$: $P=\\dfrac{2}{256}=\\dfrac{1}{128}\\approx0{,}78\\,\\%$`},
+ {id:'8',niv:'B',titel:'Geburtstage in der Familie',thema:'5 Personen, 7 gleich wahrscheinliche Wochentage. a) Anzahl, b) alle verschieden, c) mindestens 2 gleich, d) alle gleich.',
+  tipps:['a) Jede Person „zieht“ einen Wochentag, Wochentage dürfen mehrfach vorkommen, die Personen sind unterscheidbar: Fall 2 mit $n=7$, $k=5$.',
+         'b) Alle verschieden: Die 1. Person hat 7 Möglichkeiten, die 2. nur noch 6, … (Fall 3). c) „Mindestens 2 gleich“ ist das Gegenereignis von b). d) Wie viele Möglichkeiten gibt es, dass alle denselben Tag haben?'],
+  loes:`a) $7^5=16\\,807$ Möglichkeiten<br>
+  b) $7\\cdot6\\cdot5\\cdot4\\cdot3=2520$, also $P=\\dfrac{2520}{16\\,807}\\approx15{,}0\\,\\%$<br>
+  c) $P=1-\\dfrac{2520}{16\\,807}\\approx85{,}0\\,\\%$<br>
+  d) 7 günstige Möglichkeiten (alle Montag, alle Dienstag, …): $P=\\dfrac{7}{16\\,807}=\\dfrac{1}{2401}\\approx0{,}042\\,\\%$`},
+ {id:'9',niv:'B',titel:'Sockenschublade',thema:'6 weiße und 4 schwarze Socken, 5 werden blind herausgenommen. Gesucht: genau 2 weiße Socken.',
+  tipps:['Die 5 Socken werden „in einem Griff“ genommen: Fall 1. Insgesamt gibt es $\\binom{10}{5}$ Möglichkeiten.',
+         'Genau 2 weiße heißt: 2 der 6 weißen <b>und</b> 3 der 4 schwarzen Socken. Hypergeometrisch mit $N=10$, $K=6$, $n=5$, $k=2$.'],
+  loes:`$P=\\dfrac{\\binom62\\cdot\\binom43}{\\binom{10}{5}}=\\dfrac{15\\cdot4}{252}=\\dfrac{60}{252}=\\dfrac{5}{21}\\approx23{,}8\\,\\%$`},
+ {id:'10',niv:'A',titel:'Tabletkoffer',thema:'Zufällige 3er-Gruppe aus 20 Schülerinnen und Schülern. Gesucht: genau Sie und Ihre 2 besten Freunde.',
+  tipps:['Für die Gruppe kommt es nicht auf die Reihenfolge an und niemand wird doppelt gewählt: Fall 1.',
+         'Es gibt $\\binom{20}{3}$ mögliche Gruppen (Taschenrechner: 20 nCr 3). Wie viele davon sind günstig?'],
+  loes:`$\\binom{20}{3}=1140$ mögliche Gruppen, genau eine ist günstig.<br>
+  $P=\\dfrac{1}{1140}\\approx0{,}00088=0{,}088\\,\\%$`}
+];
+
+function m(t){return t.replace(/\$([^$]*)\$/g,(x,inner)=>'$'+inner.replace(/</g,'\\lt ').replace(/>/g,'\\gt ')+'$');}
+function bauen(){
+  let html='', bisher=0, nav='';
+  A.forEach(a=>{
+        nav+=`<a href="#a${a.id}">${a.id}</a>`;
+    const tipps=a.tipps.map((t,i)=>`<div class="schritt tipp" data-s="${i}"><b>Tipp ${i+1}:</b> ${m(t)}</div>`).join('');
+    html+=`<div class="karte" id="a${a.id}"><h3><span>Aufgabe ${a.id} · ${a.titel}</span><span class="niv">${N[a.niv]}</span></h3>
+      <p class="thema">${a.thema}</p>${tipps}<div class="schritt loes" data-s="${a.tipps.length}"><b>Lösung:</b><br>${m(a.loes)}</div>
+      <button type="button" data-k="${a.id}">Tipp 1 zeigen</button></div>`;
+  });
+  document.getElementById('liste').innerHTML=html;
+  document.getElementById('nav').innerHTML=nav;
+  document.querySelectorAll('button[data-k]').forEach(btn=>btn.addEventListener('click',()=>weiter(btn)));
+}
+function weiter(btn){
+  const karte=btn.closest('.karte'), zu=[...karte.querySelectorAll('.schritt:not(.offen)')];
+  if(!zu.length) return;
+  zu[0].classList.add('offen');
+  const rest=zu.length-1;
+  if(rest===0){btn.remove();return;}
+  if(rest===1){btn.textContent='Lösung zeigen';btn.className='loesbtn';}
+  else btn.textContent=`Tipp ${karte.querySelectorAll('.schritt.offen').length+1} zeigen`;
+}
+function markieren(){
+  document.querySelectorAll('.karte.ziel').forEach(k=>k.classList.remove('ziel'));
+  const k=location.hash&&document.querySelector(location.hash);
+  if(k&&k.classList.contains('karte')){k.classList.add('ziel');k.scrollIntoView();}
+}
+bauen();
+document.addEventListener('DOMContentLoaded',()=>{
+  if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});
+  markieren();
+});
+window.addEventListener('hashchange',markieren);
+</script>
+</body>
+</html>
