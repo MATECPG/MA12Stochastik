@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Welcher Fall? Urnenmodelle erkennen</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<style>
+:root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
+  --gut:#2E8B57;--guthg:#e8f5ee;--falsch:#B3261E;--falschhg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.5;background-color:var(--papier);
+  background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);background-size:20px 20px}
+header{background:var(--kopf);color:#fff;padding:20px 16px 16px}
+header .in{max-width:760px;margin:0 auto}
+header small{display:block;opacity:.9;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-weight:400;font-size:1.6rem;line-height:1.2}
+main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.karte{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:16px 18px;margin:12px 0}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+.balken{height:10px;background:#f1e4da;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.balken div{height:100%;background:var(--akzent);width:0;transition:width .3s}
+.situation{font-size:1.18rem;margin:10px 0 16px;min-height:3.2em}
+.wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wahl button{background:var(--infohg);border:2px solid #e3cbb9;border-radius:10px;padding:12px 8px;cursor:pointer;font-size:.95rem;color:var(--text);text-align:center;line-height:1.3}
+.wahl button b{display:block;color:var(--dunkel);font-size:1.1rem;margin-bottom:2px}
+.wahl button .f{display:block;margin-top:6px;font-size:1.05rem}
+.wahl button:hover:not(:disabled){border-color:var(--akzent)}
+.wahl button:disabled{cursor:default;opacity:.55}
+.wahl button.richtig{opacity:1;border-color:var(--gut);background:var(--guthg)}
+.wahl button.falsch{opacity:1;border-color:var(--falsch);background:var(--falschhg)}
+.rueck{display:none;margin-top:14px;padding:10px 14px;border-radius:8px}
+.rueck.gut{display:block;background:var(--guthg);border-left:4px solid var(--gut)}
+.rueck.schlecht{display:block;background:var(--falschhg);border-left:4px solid var(--falsch)}
+.weiter{display:none;margin-top:12px;font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
+.weiter:hover{background:var(--dunkel)}
+details{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;color:var(--dunkel);font-weight:bold}
+details img{max-width:100%;height:auto;margin-top:8px}
+.ende{text-align:center}
+.ende .gross{font-size:2.2rem;color:var(--dunkel);margin:6px 0}
+.hinweis{color:var(--muted);font-size:.92rem}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.wahl{grid-template-columns:1fr}.situation{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>MA12 · Stochastik · 3.3 Ziehen aus einer Urne</small>
+  <h1>Welcher Fall? Urnenmodelle erkennen</h1>
+</div></header>
+<main>
+<p class="hinweis">Lest die Situation und entscheidet, welches Urnenmodell passt. Ihr müsst nichts ausrechnen, nur den Fall erkennen.</p>
+<details>
+  <summary>Entscheidungsbaum anzeigen</summary>
+  <img src="bilder/entscheidungsbaum.png" alt="Entscheidungsbaum: Wird zurückgelegt? Ja: Fall 1. Nein: Kommt es auf die Reihenfolge an? Ja: Fall 2, nein: Fall 3.">
+</details>
+<div class="karte" id="spiel">
+  <div class="leiste"><span id="stand"></span><span id="punkte"></span></div>
+  <div class="balken"><div id="fort"></div></div>
+  <div class="situation" id="text"></div>
+  <div class="wahl" id="wahl">
+    <button type="button" data-f="1"><b>Fall 1</b>mit Zurücklegen,<br>mit Reihenfolge<span class="f">$n^k$</span></button>
+    <button type="button" data-f="2"><b>Fall 2</b>ohne Zurücklegen,<br>mit Reihenfolge<span class="f">$\frac{n!}{(n-k)!}$</span></button>
+    <button type="button" data-f="3"><b>Fall 3</b>ohne Zurücklegen,<br>ohne Reihenfolge<span class="f">$\binom{n}{k}$</span></button>
+  </div>
+  <div class="rueck" id="rueck"></div>
+  <button type="button" class="weiter" id="weiter">Nächste Situation</button>
+</div>
+<p class="hinweis">Zurück zu den <a href="loesungen-urnen.html" style="color:var(--dunkel)">Tipps und Lösungen</a> der gemischten Übungen.</p>
+</main>
+<footer>Mathematik Q12 · Geheft 3.3 Ziehen aus einer Urne</footer>
+<script>
+const S=[
+ {t:'Ein Würfel wird dreimal geworfen. Die Augenzahlen werden der Reihe nach notiert.',f:1,e:'Jede Augenzahl kann bei jedem Wurf wieder kommen (wie Zurücklegen), und 1–2–6 ist etwas anderes als 6–2–1.'},
+ {t:'5 Personen stellen sich zufällig in einer Reihe für ein Foto auf.',f:2,e:'Jede Person steht nur einmal in der Reihe (ohne Zurücklegen), und die Position zählt (mit Reihenfolge). Alle 5: $5!$ Permutationen.'},
+ {t:'Beim Lotto „6 aus 49“ werden 6 Kugeln gezogen. Es zählt nur, welche Zahlen dabei sind.',f:3,e:'Gezogene Kugeln kommen nicht zurück, und für den Tipp ist die Reihenfolge egal.'},
+ {t:'Ein Zahlenschloss hat 3 Rädchen mit den Ziffern 0 bis 9.',f:1,e:'Ziffern dürfen sich wiederholen (z. B. 3–3–7), und die Reihenfolge der Rädchen zählt: $10^3$ Codes.'},
+ {t:'Aus einem Kurs mit 25 Schülerinnen und Schülern wird ein 4er-Team für ein Projekt ausgelost.',f:3,e:'Niemand kann zweimal im Team sein, und im Team gibt es keine Rollen: Die Reihenfolge ist egal.'},
+ {t:'Aus 25 Schülerinnen und Schülern werden eine Kurssprecherin bzw. ein Kurssprecher und eine Stellvertretung ausgelost.',f:2,e:'Niemand bekommt beide Ämter, und es ist ein Unterschied, wer Sprecher und wer Stellvertretung ist.'},
+ {t:'Eine Münze wird 10-mal geworfen und die Folge aus Kopf und Zahl wird notiert.',f:1,e:'Kopf und Zahl können immer wieder kommen, und es wird eine Folge notiert, also zählt die Reihenfolge: $2^{10}$ Folgen.'},
+ {t:'Beim Schafkopf bekommt man 8 von 32 Karten auf die Hand.',f:3,e:'Jede Karte gibt es nur einmal, und für das Blatt ist es egal, in welcher Reihenfolge man die Karten bekommt.'},
+ {t:'Bei einem Lauf mit 8 Teilnehmern werden Gold, Silber und Bronze vergeben.',f:2,e:'Niemand bekommt zwei Medaillen, und Gold ist etwas anderes als Bronze: Die Reihenfolge zählt.'},
+ {t:'Bei einem Multiple-Choice-Test mit 10 Fragen und je 4 Antworten wird jede Antwort geraten.',f:1,e:'Bei jeder Frage stehen wieder alle 4 Antworten zur Wahl, und die Fragen haben eine feste Reihenfolge: $4^{10}$ Antwortmuster.'},
+ {t:'Aus einer Dose mit 20 verschiedenen Plätzchen greift man mit einer Hand 3 Plätzchen heraus.',f:3,e:'„Mit einer Hand“ heißt: in einem Griff, ohne Zurücklegen und ohne Reihenfolge.'},
+ {t:'6 verschiedene Bücher werden nebeneinander ins Regal gestellt.',f:2,e:'Jedes Buch steht nur einmal im Regal, und die Anordnung zählt: $6!$ Permutationen.'},
+ {t:'Ein Passwort besteht aus 4 Großbuchstaben von A bis Z; Buchstaben dürfen sich wiederholen.',f:1,e:'Wiederholungen sind erlaubt, und ABCD ist ein anderes Passwort als DCBA: $26^4$.'},
+ {t:'Ein 3-stelliger Code soll aus drei verschiedenen Ziffern bestehen.',f:2,e:'Keine Ziffer doppelt (ohne Zurücklegen), aber 123 ist ein anderer Code als 321 (mit Reihenfolge): $10\\cdot9\\cdot8$.'},
+ {t:'Aus einem gemischten Kartenstapel werden 2 Karten auf einmal gezogen.',f:3,e:'Die zwei Karten sind verschieden, und „auf einmal“ heißt: Die Reihenfolge spielt keine Rolle.'},
+ {t:'Ein Glücksrad mit 8 gleich großen Feldern wird viermal gedreht. Die Felder werden der Reihe nach notiert.',f:1,e:'Jedes Feld kann bei jeder Drehung wieder kommen, und die Ergebnisse werden der Reihe nach notiert: $8^4$.'}
+];
+let reihe=[],i=0,punkte=0,beantwortet=false;
+const $=id=>document.getElementById(id);
+function mischen(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function tex(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}
+function start(){reihe=mischen(S);i=0;punkte=0;zeigen();}
+function zeigen(){
+  beantwortet=false;
+  const s=reihe[i];
+  $('stand').textContent=`Situation ${i+1} von ${reihe.length}`;
+  $('punkte').textContent=`${punkte} richtig`;
+  $('fort').style.width=(i/reihe.length*100)+'%';
+  $('text').textContent=s.t;
+  $('rueck').className='rueck';$('rueck').innerHTML='';
+  $('weiter').style.display='none';
+  document.querySelectorAll('#wahl button').forEach(b=>{b.disabled=false;b.className='';});
+}
+function antwort(f){
+  if(beantwortet)return; beantwortet=true;
+  const s=reihe[i], ok=f===s.f;
+  if(ok)punkte++;
+  document.querySelectorAll('#wahl button').forEach(b=>{
+    b.disabled=true; const bf=+b.dataset.f;
+    if(bf===s.f)b.className='richtig'; else if(bf===f)b.className='falsch';
+  });
+  $('rueck').className='rueck '+(ok?'gut':'schlecht');
+  $('rueck').innerHTML=(ok?'<b>Richtig!</b> ':`<b>Leider nicht.</b> Es ist Fall ${s.f}. `)+s.e;
+  tex($('rueck'));
+  $('punkte').textContent=`${punkte} richtig`;
+  $('weiter').textContent=i<reihe.length-1?'Nächste Situation':'Auswertung';
+  $('weiter').style.display='inline-block';
+}
+function weiter(){
+  i++;
+  if(i<reihe.length){zeigen();return;}
+  $('fort').style.width='100%';
+  const n=reihe.length;
+  const lob=punkte===n?'Perfekt! Ihr erkennt alle drei Fälle sicher.':punkte>=n-3?'Sehr gut! Schaut euch die wenigen Fehler noch einmal an.':'Nehmt den Entscheidungsbaum dazu und probiert es noch einmal.';
+  $('spiel').innerHTML=`<div class="ende"><p>Geschafft!</p><p class="gross">${punkte} von ${n}</p><p>${lob}</p>
+    <button type="button" class="weiter" style="display:inline-block" onclick="location.reload()">Noch eine Runde (neu gemischt)</button></div>`;
+}
+document.querySelectorAll('#wahl button').forEach(b=>b.addEventListener('click',()=>antwort(+b.dataset.f)));
+$('weiter').addEventListener('click',weiter);
+document.addEventListener('DOMContentLoaded',()=>{tex(document.getElementById('wahl'));});
+start();
+</script>
+</body>
+</html>
