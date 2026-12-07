@@ -59,12 +59,12 @@ input.zahl:focus{outline:2px solid var(--akzent);border-color:var(--akzent)}
   <h1>Mix-Training: Fall erkennen und rechnen</h1>
 </div></header>
 <main>
-<p class="hinweis">8 gemischte Aufgaben mit immer neuen Zahlen. Gebt Anzahlen als ganze Zahl ein, Wahrscheinlichkeiten als Dezimalzahl (auf 3 Nachkommastellen gerundet), als Bruch wie <i>5/36</i> oder in Prozent. Nach einem Fehler gibt es einen Tipp, nach drei Fehlversuchen die Lösung.</p>
+<p class="hinweis">8 gemischte Aufgaben mit immer neuen Zahlen. Gebt Anzahlen als ganze Zahl ein, Wahrscheinlichkeiten als Dezimalzahl (auf <b>2 Nachkommastellen</b> gerundet), als Bruch wie <i>5/36</i> oder in Prozent. Nach einem Fehler gibt es einen Tipp, nach drei Fehlversuchen die Lösung.</p>
 <div class="karte" id="spiel">
   <div class="leiste"><span id="stand"></span><span id="punkte"></span></div>
   <div class="balken"><div id="fort"></div></div>
   <div class="situation" id="text"></div>
-  <div class="eingabe"><input class="zahl" id="ein" inputmode="decimal" autocomplete="off" aria-label="Ergebnis"><button type="button" class="pruefen" id="pruefen">Prüfen</button></div>
+  <div class="eingabe"><input class="zahl" id="ein" autocomplete="off" aria-label="Ergebnis"><button type="button" class="pruefen" id="pruefen">Prüfen</button></div>
   <div id="tipps"></div>
   <div class="rueck" id="rueck"></div>
   <button type="button" class="weiter" id="weiter">Nächste Aufgabe</button>
@@ -82,7 +82,7 @@ function bin(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/
 function fall(n,k){let r=1;for(let i=0;i<k;i++)r*=n-i;return r;}
 function dz(x){ // deutsche Zahl
   if(Number.isInteger(x)) return x.toLocaleString('de-DE').replace(/\./g,'\\,');
-  return (Math.round(x*1000)/1000).toLocaleString('de-DE',{maximumFractionDigits:3});
+  return (Math.round(x*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 const F1='Fall 1: mit Zurücklegen, mit Reihenfolge', F2='Fall 2: ohne Zurücklegen, mit Reihenfolge', F3='Fall 3: ohne Zurücklegen, ohne Reihenfolge';
 const T1='Kann sich etwas wiederholen? Zählt die Reihenfolge? Entscheidet zuerst, welcher Fall vorliegt.';
@@ -145,7 +145,7 @@ function zeigen(){
 function pruefen(){
   if(fertig)return; const a=aufg[i], v=parse($('ein').value);
   if(isNaN(v)){$('rueck').className='rueck schlecht';$('rueck').innerHTML='Bitte eine Zahl eingeben.';return;}
-  const ok=a.p?Math.abs(v-a.x)<=Math.max(0.0006,0.01*a.x):Math.abs(v-a.x)<0.5;
+  const ok=a.p?Math.abs(v-a.x)<=0.006:Math.abs(v-a.x)<0.5;
   if(ok){punkte++;ende(true);return;}
   versuche++;
   if(versuche===1){$('tipps').innerHTML=`<div class="tipp"><b>Tipp 1:</b> ${T1}</div>`;}
