@@ -69,7 +69,7 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 
 <main>
 <div class="karte info">
-  <strong>So geht's:</strong> Beantwortet die 12 Fragen (ca. 10 Minuten, Taschenrechner erlaubt). Dezimalzahlen dürft ihr mit Komma oder Punkt eingeben, Brüche wie <span class="m">3/5</span> gehen auch. Rundet Wahrscheinlichkeiten auf drei Nachkommastellen. Schwerpunkt der Stunde sind die gemischten Aufgaben.
+  <strong>So geht's:</strong> Beantwortet die 8 Fragen (ca. 6 Minuten, Taschenrechner erlaubt). Dezimalzahlen dürft ihr mit Komma oder Punkt eingeben, Brüche wie <span class="m">3/5</span> gehen auch. Rundet Wahrscheinlichkeiten auf drei Nachkommastellen. Die Fragen sind gemischt: Überlegt bei jeder zuerst, welcher Fall vorliegt.
   Am Ende seht ihr, mit welcher Stufe ihr im Übungsgeheft startet: <span style="color:var(--dunkel)"><span class="sym"></span> Werkzeug</span>, <span style="color:var(--dunkel)"><span class="sym halb"></span> Weitergedacht</span> oder <span style="color:var(--dunkel)"><span class="sym voll"></span> Profi</span>, und welche Aufgaben ihr bearbeiten solltet.
 </div>
 
@@ -137,48 +137,36 @@ function svgF(g){
 // ---------- Fragen ----------
 // bereich: 1 Fall 1, 2 Fall 2, 3 Fall 3, 4 Welcher Fall; stufe: A Werkzeug, B Weitergedacht, C Profi
 const FRAGEN = [
- {stufe:'A',bereich:1,typ:'zahl',loes:10000,
-  text:`Bestimmt die Anzahl der vierstelligen PINs aus den Ziffern 0 bis 9 (Ziffern dürfen sich wiederholen).`,
-  erkl:`Fall 1 (mit Zurücklegen, mit Reihenfolge): 10⁴ = 10 000.`},
- {stufe:'A',bereich:2,typ:'zahl',loes:120,
-  text:`Bestimmt die Anzahl der Möglichkeiten, 5 Personen in einer Reihe aufzustellen.`,
-  erkl:`Fall 2 mit allen 5: 5! = 5 · 4 · 3 · 2 · 1 = 120.`},
- {stufe:'A',bereich:3,typ:'zahl',loes:28,
-  text:`Aus 8 Personen werden 2 gleichberechtigte Ansprechpartner ausgelost. Bestimmt die Anzahl der Möglichkeiten.`,
-  erkl:`Fall 3 (ohne Reihenfolge): (8 über 2) = 28.`},
- {stufe:'A',bereich:4,typ:'mc',loes:1,opts:['30³','30 · 29 · 28','(30 über 3) = 30 nCr 3','3³⁰'],
-  text:`Aus 30 Losen werden nacheinander ein 1., ein 2. und ein 3. Preis gezogen; jedes Los kann nur einmal gewinnen. Wählt den Term, der die Anzahl der Möglichkeiten angibt.`,
-  erkl:`Ohne Zurücklegen, die Preise sind verschieden, also mit Reihenfolge (Fall 2): 30 · 29 · 28 = 24 360.`},
- {stufe:'A',bereich:4,typ:'mc',loes:0,opts:['4⁵','5⁴','5 · 4 · 3 · 2','(5 über 4) = 5 nCr 4'],
-  text:`Ein Glücksrad mit 4 gleich großen Feldern wird fünfmal gedreht. Wählt den Term, der die Anzahl der möglichen Ergebnisfolgen angibt.`,
-  erkl:`Jede Drehung hat wieder 4 Möglichkeiten (Fall 1): 4⁵ = 1024.`},
+ {stufe:'A',bereich:2,typ:'zahl',loes:1320,
+  text:`Beim Weihnachtslauf starten 12 Läuferinnen. Bestimmt die Anzahl der Möglichkeiten für die Vergabe von Gold, Silber und Bronze.`,
+  erkl:`Niemand bekommt zwei Medaillen, und Gold ist etwas anderes als Bronze: Fall 2, 12 · 11 · 10 = 1320.`},
+ {stufe:'A',bereich:3,typ:'zahl',loes:220,
+  text:`Aus 12 Kursmitgliedern werden 3 für das Plakatteam ausgelost. Bestimmt die Anzahl der möglichen Teams.`,
+  erkl:`Ein Team ohne Rollen: Fall 3, (12 über 3) = 220. (Gleiche Zahlen wie Frage 1, aber ohne Reihenfolge: 1320 : 3! = 220.)`},
+ {stufe:'A',bereich:1,typ:'zahl',loes:1024,
+  text:`Ein Glücksrad mit 4 gleich großen Feldern wird fünfmal gedreht. Bestimmt die Anzahl der möglichen Ergebnisfolgen.`,
+  erkl:`Jedes Feld kann bei jeder Drehung wieder kommen: Fall 1, 4⁵ = 1024.`},
 
  {stufe:'B',bereich:1,typ:'zahl',loes:25/36,tol:0.002,
   text:`Ein Würfel wird zweimal geworfen. Berechnet die Wahrscheinlichkeit, dass keine Sechs fällt.`,
-  erkl:`Günstig sind 5 · 5 = 25 von 6² = 36 Ergebnissen: P = 25/36 ≈ 0,694.`},
- {stufe:'B',bereich:2,typ:'zahl',loes:1/120,tol:0.0006,
-  text:`Bei einem Lauf starten 6 Läuferinnen. Lea tippt, wer Erste, Zweite und Dritte wird. Berechnet die Wahrscheinlichkeit, dass ihr Tipp stimmt, wenn alle Zieleinläufe gleich wahrscheinlich sind.`,
-  erkl:`Es gibt 6 · 5 · 4 = 120 Möglichkeiten für die ersten drei Plätze (Fall 2), genau eine stimmt: P = 1/120 ≈ 0,008.`},
- {stufe:'B',bereich:3,typ:'zahl',loes:5/12,tol:0.002,
-  text:`In einer Urne liegen 5 rote und 5 blaue Kugeln. Es werden 3 Kugeln auf einmal gezogen. Berechnet die Wahrscheinlichkeit für genau 2 rote Kugeln.`,
-  erkl:`P = (5 über 2) · (5 über 1) / (10 über 3) = 10 · 5 / 120 = 50/120 ≈ 0,417.`},
+  erkl:`Fall 1: Günstig sind 5 · 5 = 25 von 6² = 36 Ergebnissen, P = 25/36 ≈ 0,694.`},
  {stufe:'B',bereich:3,typ:'zahl',loes:2/15,tol:0.002,
   text:`In einer Urne liegen 4 rote und 6 blaue Kugeln. Es werden 2 Kugeln auf einmal gezogen. Berechnet die Wahrscheinlichkeit, dass beide rot sind.`,
-  erkl:`P = (4 über 2) / (10 über 2) = 6/45 = 2/15 ≈ 0,133.`},
+  erkl:`Fall 3: P = (4 über 2) / (10 über 2) = 6/45 = 2/15 ≈ 0,133.`},
+ {stufe:'B',bereich:2,typ:'zahl',loes:1/120,tol:0.0006,
+  text:`Bei einem Lauf starten 6 Läuferinnen. Lea tippt, wer Erste, Zweite und Dritte wird. Berechnet die Wahrscheinlichkeit, dass ihr Tipp stimmt, wenn alle Zieleinläufe gleich wahrscheinlich sind.`,
+  erkl:`Fall 2: Es gibt 6 · 5 · 4 = 120 Möglichkeiten für die ersten drei Plätze, genau eine stimmt: P = 1/120 ≈ 0,008.`},
 
- {stufe:'C',bereich:2,typ:'zahl',loes:0.5,
-  text:`Vier Personen, darunter Anna und Ben, setzen sich zufällig auf vier Stühle in einer Reihe. Berechnet die Wahrscheinlichkeit, dass Anna und Ben nebeneinander sitzen.`,
-  erkl:`Anna und Ben als Block: 3! Anordnungen, im Block 2 Möglichkeiten: 2 · 6 = 12 von 4! = 24, also P = 0,5.`},
+ {stufe:'C',bereich:4,typ:'zahl',loes:120/216,tol:0.002,
+  text:`Ein Würfel wird dreimal geworfen. Berechnet die Wahrscheinlichkeit, dass drei verschiedene Augenzahlen fallen.`,
+  erkl:`Alle Wurffolgen: 6³ = 216 (Fall 1). Günstig: Folgen ohne Wiederholung, 6 · 5 · 4 = 120 (wie Fall 2). P = 120/216 ≈ 0,556. Zähler und Nenner zählen beide mit Reihenfolge.`},
  {stufe:'C',bereich:3,typ:'zahl',loes:6,
   text:`In einer Urne liegen 10 Kugeln, einige davon rot. Zieht man 2 Kugeln auf einmal, sind mit Wahrscheinlichkeit 1/3 beide rot. Bestimmt die Anzahl der roten Kugeln.`,
-  erkl:`(r über 2) / 45 = 1/3, also (r über 2) = 15. Das gilt für r = 6, denn (6 über 2) = 15.`},
- {stufe:'C',bereich:1,typ:'zahl',loes:0.48,
-  text:`Ein Glücksrad mit 5 gleich großen, verschiedenfarbigen Feldern wird dreimal gedreht. Berechnet die Wahrscheinlichkeit, dass drei verschiedene Farben erscheinen.`,
-  erkl:`Insgesamt 5³ = 125 Farbfolgen (Fall 1), davon 5 · 4 · 3 = 60 mit lauter verschiedenen Farben: P = 60/125 = 0,48.`}
+  erkl:`(r über 2) / 45 = 1/3, also (r über 2) = 15. Das gilt für r = 6, denn (6 über 2) = 15.`}
 ];
 
 const STUFEN = {A:['Werkzeug','sym'],B:['Weitergedacht','sym halb'],C:['Profi','sym voll']};
-const BEREICHE = {1:'Fall 1 (mit Zurücklegen)',2:'Fall 2 (mit Reihenfolge)',3:'Fall 3 (Binomialkoeffizient)',4:'Welcher Fall?'};
+const BEREICHE = {1:'Fall 1 (mit Zurücklegen)',2:'Fall 2 (mit Reihenfolge)',3:'Fall 3 (Binomialkoeffizient)',4:'Fälle kombinieren'};
 
 function render(){
   const box=document.getElementById('fragen');
@@ -231,8 +219,8 @@ function auswerten(){
 
   // Einordnung
   let stufe;
-  if(p.A<4 || p.A+p.B<6) stufe='A';
-  else if(p.B>=3 && p.C>=2) stufe='C';
+  if(p.A+p.B<4) stufe='A';
+  else if(p.A+p.B>=5 && p.C>=1) stufe='C';
   else stufe='B';
 
   const [name]=STUFEN[stufe];
