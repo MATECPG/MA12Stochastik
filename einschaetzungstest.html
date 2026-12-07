@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MA12 · Einschätzungstest Übungsstunde Kapitel III</title>
+<title>MA12 · Einschätzungstest Urnenmodelle</title>
 <style>
 :root{
   --kopf:#E39A6C; --dunkel:#9C3D17; --akzent:#C4501C; --infohg:#FCEFE6;
@@ -64,12 +64,12 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 <body>
 <header><div class="in">
   <small>MA12 · Stochastik · Kapitel III</small>
-  <h1>Einschätzungstest: Zufallsgrößen, Erwartungswert und Urnenmodelle</h1>
+  <h1>Einschätzungstest: Ziehen aus einer Urne</h1>
 </div></header>
 
 <main>
 <div class="karte info">
-  <strong>So geht's:</strong> Beantwortet die 12 Fragen (ca. 10 Minuten, Taschenrechner erlaubt). Dezimalzahlen dürft ihr mit Komma oder Punkt eingeben, Brüche wie <span class="m">3/5</span> gehen auch. Rundet auf drei Nachkommastellen.
+  <strong>So geht's:</strong> Beantwortet die 12 Fragen (ca. 10 Minuten, Taschenrechner erlaubt). Dezimalzahlen dürft ihr mit Komma oder Punkt eingeben, Brüche wie <span class="m">3/5</span> gehen auch. Rundet Wahrscheinlichkeiten auf drei Nachkommastellen.
   Am Ende seht ihr, mit welcher Stufe ihr im Übungsgeheft startet: <span style="color:var(--dunkel)"><span class="sym"></span> Werkzeug</span>, <span style="color:var(--dunkel)"><span class="sym halb"></span> Weitergedacht</span> oder <span style="color:var(--dunkel)"><span class="sym voll"></span> Profi</span>, und welche Aufgaben ihr bearbeiten solltet.
 </div>
 
@@ -98,7 +98,7 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   </div>
 </section>
 </main>
-<footer>Mathematik Q12 · Übungsstunde Zufallsgrößen, Erwartungswert und Urnenmodelle</footer>
+<footer>Mathematik Q12 · Übungsstunde Ziehen aus einer Urne</footer>
 
 <script>
 // ---------- Graph der kumulativen Verteilungsfunktion ----------
@@ -135,54 +135,50 @@ function svgF(g){
 }
 
 // ---------- Fragen ----------
-// bereich: 1 Verteilung, 2 Erwartungswert/Streuung, 3 Urnenmodelle; stufe: A Werkzeug, B Weitergedacht, C Profi
-const TAB1=`<table style="border-collapse:collapse;margin:6px 0" border="1" cellpadding="5"><tr><td style="background:#eee"><span class="m">k</span></td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
-  <tr><td style="background:#eee"><span class="m">P(X = k)</span></td><td>0,1</td><td>0,25</td><td><span class="m">a</span></td><td>0,3</td></tr></table>`;
+// bereich: 1 Fall 1, 2 Fall 2, 3 Fall 3, 4 Welcher Fall; stufe: A Werkzeug, B Weitergedacht, C Profi
 const FRAGEN = [
- {stufe:'A',bereich:1,typ:'zahl',loes:0.35,
-  text:`Die Zufallsgröße <span class="m">X</span> hat die Verteilung ${TAB1} Bestimmt <span class="m">a</span>.`,
-  erkl:`Alle Wahrscheinlichkeiten ergeben zusammen 1: 0,1 + 0,25 + a + 0,3 = 1, also a = 0,35.`},
- {stufe:'A',bereich:1,typ:'zahl',loes:0.65,
-  text:`Gleiche Verteilung wie in Frage 1: Bestimmt <span class="m">P(X ≥ 2)</span>.`,
-  erkl:`P(X ≥ 2) = P(X = 2) + P(X = 3) = 0,35 + 0,3 = 0,65 oder 1 − P(X ≤ 1) = 1 − 0,35 = 0,65.`},
- {stufe:'A',bereich:2,typ:'zahl',loes:0.7,
-  text:`Die Zufallsgröße <span class="m">Y</span> hat die Verteilung <table style="border-collapse:collapse;margin:6px 0" border="1" cellpadding="5"><tr><td style="background:#eee"><span class="m">k</span></td><td>0</td><td>1</td><td>2</td></tr>
-  <tr><td style="background:#eee"><span class="m">P(Y = k)</span></td><td>0,5</td><td>0,3</td><td>0,2</td></tr></table> Berechnet den Erwartungswert <span class="m">E(Y)</span>.`,
-  erkl:`E(Y) = 0 · 0,5 + 1 · 0,3 + 2 · 0,2 = 0,7.`},
- {stufe:'A',bereich:3,typ:'zahl',loes:1000,
-  text:`Bestimmt die Anzahl der dreistelligen Zahlencodes aus den Ziffern 0 bis 9, wenn sich Ziffern wiederholen dürfen.`,
-  erkl:`Mit Zurücklegen, mit Reihenfolge (Fall 1): 10³ = 1000.`},
- {stufe:'A',bereich:3,typ:'mc',loes:2,opts:['10³','10 · 9 · 8','(10 über 3) = 10 nCr 3','3¹⁰'],
-  text:`Aus einer Urne mit 10 Kugeln werden 3 Kugeln <b>auf einmal</b> gezogen. Wählt den Term, der die Anzahl der Möglichkeiten angibt.`,
-  erkl:`„Auf einmal“ heißt ohne Zurücklegen und ohne Reihenfolge (Fall 3): (10 über 3) = 120.`},
+ {stufe:'A',bereich:1,typ:'zahl',loes:10000,
+  text:`Bestimmt die Anzahl der vierstelligen PINs aus den Ziffern 0 bis 9 (Ziffern dürfen sich wiederholen).`,
+  erkl:`Fall 1 (mit Zurücklegen, mit Reihenfolge): 10⁴ = 10 000.`},
+ {stufe:'A',bereich:2,typ:'zahl',loes:120,
+  text:`Bestimmt die Anzahl der Möglichkeiten, 5 Personen in einer Reihe aufzustellen.`,
+  erkl:`Fall 2 mit allen 5: 5! = 5 · 4 · 3 · 2 · 1 = 120.`},
+ {stufe:'A',bereich:3,typ:'zahl',loes:28,
+  text:`Aus 8 Personen werden 2 gleichberechtigte Ansprechpartner ausgelost. Bestimmt die Anzahl der Möglichkeiten.`,
+  erkl:`Fall 3 (ohne Reihenfolge): (8 über 2) = 28.`},
+ {stufe:'A',bereich:4,typ:'mc',loes:1,opts:['30³','30 · 29 · 28','(30 über 3) = 30 nCr 3','3³⁰'],
+  text:`Aus 30 Losen werden nacheinander ein 1., ein 2. und ein 3. Preis gezogen; jedes Los kann nur einmal gewinnen. Wählt den Term, der die Anzahl der Möglichkeiten angibt.`,
+  erkl:`Ohne Zurücklegen, die Preise sind verschieden, also mit Reihenfolge (Fall 2): 30 · 29 · 28 = 24 360.`},
+ {stufe:'A',bereich:4,typ:'mc',loes:0,opts:['4⁵','5⁴','5 · 4 · 3 · 2','(5 über 4) = 5 nCr 4'],
+  text:`Ein Glücksrad mit 4 gleich großen Feldern wird fünfmal gedreht. Wählt den Term, der die Anzahl der möglichen Ergebnisfolgen angibt.`,
+  erkl:`Jede Drehung hat wieder 4 Möglichkeiten (Fall 1): 4⁵ = 1024.`},
 
- {stufe:'B',bereich:1,typ:'zahl',loes:0.5,
-  text:`Ein Würfel wird einmal geworfen; <span class="m">X</span> ist die Augenzahl, <span class="m">F</span> die kumulative Verteilungsfunktion. Bestimmt <span class="m">F(3,5)</span>.`,
-  erkl:`F(3,5) = P(X ≤ 3,5) = P(X ≤ 3) = 3/6 = 0,5. Zwischen den Werten bleibt F konstant.`},
- {stufe:'B',bereich:2,typ:'zahl',loes:-0.2,
-  text:`Ein Spiel kostet 1 € Einsatz. Mit Wahrscheinlichkeit 0,2 erhält man 4 €, sonst nichts. Berechnet den Erwartungswert des <b>Gewinns</b> (Auszahlung minus Einsatz) in Euro.`,
-  erkl:`E(Auszahlung) = 4 · 0,2 = 0,80 €, Gewinn im Mittel 0,80 € − 1 € = −0,20 € pro Spiel. Das Spiel ist nicht fair.`},
- {stufe:'B',bereich:2,typ:'zahl',loes:1,
-  text:`<span class="m">X</span> nimmt die Werte 0 und 2 jeweils mit Wahrscheinlichkeit 0,5 an. Berechnet die Standardabweichung <span class="m">σ</span>.`,
-  erkl:`μ = 1, Var(X) = (0 − 1)² · 0,5 + (2 − 1)² · 0,5 = 1, also σ = 1.`},
+ {stufe:'B',bereich:1,typ:'zahl',loes:25/36,tol:0.002,
+  text:`Ein Würfel wird zweimal geworfen. Berechnet die Wahrscheinlichkeit, dass keine Sechs fällt.`,
+  erkl:`Günstig sind 5 · 5 = 25 von 6² = 36 Ergebnissen: P = 25/36 ≈ 0,694.`},
+ {stufe:'B',bereich:2,typ:'zahl',loes:1/120,tol:0.0006,
+  text:`Bei einem Lauf starten 6 Läuferinnen. Lea tippt, wer Erste, Zweite und Dritte wird. Berechnet die Wahrscheinlichkeit, dass ihr Tipp stimmt, wenn alle Zieleinläufe gleich wahrscheinlich sind.`,
+  erkl:`Es gibt 6 · 5 · 4 = 120 Möglichkeiten für die ersten drei Plätze (Fall 2), genau eine stimmt: P = 1/120 ≈ 0,008.`},
+ {stufe:'B',bereich:3,typ:'zahl',loes:5/12,tol:0.002,
+  text:`In einer Urne liegen 5 rote und 5 blaue Kugeln. Es werden 3 Kugeln auf einmal gezogen. Berechnet die Wahrscheinlichkeit für genau 2 rote Kugeln.`,
+  erkl:`P = (5 über 2) · (5 über 1) / (10 über 3) = 10 · 5 / 120 = 50/120 ≈ 0,417.`},
  {stufe:'B',bereich:3,typ:'zahl',loes:2/15,tol:0.002,
   text:`In einer Urne liegen 4 rote und 6 blaue Kugeln. Es werden 2 Kugeln auf einmal gezogen. Berechnet die Wahrscheinlichkeit, dass beide rot sind.`,
   erkl:`P = (4 über 2) / (10 über 2) = 6/45 = 2/15 ≈ 0,133.`},
 
- {stufe:'C',bereich:2,typ:'zahl',loes:0.2,
-  text:`<span class="m">Z</span> hat die Verteilung <table style="border-collapse:collapse;margin:6px 0" border="1" cellpadding="5"><tr><td style="background:#eee"><span class="m">k</span></td><td>0</td><td>1</td><td>2</td></tr>
-  <tr><td style="background:#eee"><span class="m">P(Z = k)</span></td><td>0,3</td><td><span class="m">p</span></td><td><span class="m">0,7 − p</span></td></tr></table> Es gilt <span class="m">E(Z) = 1,2</span>. Bestimmt <span class="m">p</span>.`,
-  erkl:`E(Z) = p + 2 · (0,7 − p) = 1,4 − p = 1,2, also p = 0,2.`},
- {stufe:'C',bereich:3,typ:'zahl',loes:0.504,
-  text:`Eine vierstellige PIN aus den Ziffern 0 bis 9 wird zufällig festgelegt. Berechnet die Wahrscheinlichkeit, dass alle vier Ziffern verschieden sind.`,
-  erkl:`P = (10 · 9 · 8 · 7) / 10⁴ = 5040 / 10 000 = 0,504.`},
- {stufe:'C',bereich:1,typ:'zahl',loes:0.6,
-  text:`<span class="m">X</span> nimmt nur die Werte 1, 2 und 3 an. Es gilt <span class="m">P(X = 1) = P(X = 3)</span> und <span class="m">P(X ≤ 2) = 0,8</span>. Bestimmt <span class="m">P(X = 2)</span>.`,
-  erkl:`P(X = 3) = 1 − P(X ≤ 2) = 0,2, also auch P(X = 1) = 0,2. Dann P(X = 2) = 0,8 − 0,2 = 0,6.`}
+ {stufe:'C',bereich:2,typ:'zahl',loes:0.5,
+  text:`Vier Personen, darunter Anna und Ben, setzen sich zufällig auf vier Stühle in einer Reihe. Berechnet die Wahrscheinlichkeit, dass Anna und Ben nebeneinander sitzen.`,
+  erkl:`Anna und Ben als Block: 3! Anordnungen, im Block 2 Möglichkeiten: 2 · 6 = 12 von 4! = 24, also P = 0,5.`},
+ {stufe:'C',bereich:3,typ:'zahl',loes:6,
+  text:`In einer Urne liegen 10 Kugeln, einige davon rot. Zieht man 2 Kugeln auf einmal, sind mit Wahrscheinlichkeit 1/3 beide rot. Bestimmt die Anzahl der roten Kugeln.`,
+  erkl:`(r über 2) / 45 = 1/3, also (r über 2) = 15. Das gilt für r = 6, denn (6 über 2) = 15.`},
+ {stufe:'C',bereich:1,typ:'zahl',loes:0.48,
+  text:`Ein Glücksrad mit 5 gleich großen, verschiedenfarbigen Feldern wird dreimal gedreht. Berechnet die Wahrscheinlichkeit, dass drei verschiedene Farben erscheinen.`,
+  erkl:`Insgesamt 5³ = 125 Farbfolgen (Fall 1), davon 5 · 4 · 3 = 60 mit lauter verschiedenen Farben: P = 60/125 = 0,48.`}
 ];
 
 const STUFEN = {A:['Werkzeug','sym'],B:['Weitergedacht','sym halb'],C:['Profi','sym voll']};
-const BEREICHE = {1:'Verteilung',2:'Erwartungswert und σ',3:'Urnenmodelle'};
+const BEREICHE = {1:'Fall 1 (mit Zurücklegen)',2:'Fall 2 (mit Reihenfolge)',3:'Fall 3 (Binomialkoeffizient)',4:'Welcher Fall?'};
 
 function render(){
   const box=document.getElementById('fragen');
@@ -214,7 +210,7 @@ function parseZahl(s){
 }
 
 function auswerten(){
-  const p={A:0,B:0,C:0}, n={A:0,B:0,C:0}, ber={1:[0,0],2:[0,0],3:[0,0]};
+  const p={A:0,B:0,C:0}, n={A:0,B:0,C:0}, ber={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
   let offen=0;
   FRAGEN.forEach((f,i)=>{
     let ok=false, beantwortet=true;
@@ -244,36 +240,38 @@ function auswerten(){
   const texte={
     A:'Die Grundlagen sitzen noch nicht ganz sicher. Startet in jedem Bereich mit den Werkzeug-Aufgaben. Wenn die klappen, geht es mit Weitergedacht weiter.',
     B:'Die Grundlagen sitzen. Startet mit den Weitergedacht-Aufgaben. Wer schnell ist, probiert danach eine Profi-Aufgabe.',
-    C:'Stark! Ihr beherrscht Verteilungen, Erwartungswert und Urnenmodelle sicher. Geht nach einem kurzen Check an die Profi-Aufgaben.'
+    C:'Stark! Ihr erkennt die Fälle sicher und rechnet mit dem Binomialkoeffizienten. Geht nach einem kurzen Check an die Profi-Aufgaben.'
   };
   document.getElementById('nivText').textContent=texte[stufe]+(offen?` (${offen} Frage${offen>1?'n':''} unbeantwortet, zählt als falsch.)`:'');
 
   // Balken je Bereich
   let b='';
-  for(const k of [1,2,3]){const [r,t]=ber[k];
+  for(const k of [1,2,3,4]){const [r,t]=ber[k];
     b+=`<div class="balken"><span>${BEREICHE[k]}</span><div class="spur"><div class="voll" style="width:${100*r/t}%"></div></div><span>${r}/${t}</span></div>`;}
   document.getElementById('balken').innerHTML=b;
 
   // Plan
   const schwach=k=>ber[k][0]<ber[k][1]; // mind. ein Fehler im Bereich
   const plan=[];
-  const W={1:['1.2','Graph von F ablesen'],2:['2.1','Glücksrad: Erwartungswert, faires Spiel'],3:['3.2','Tombola: Wahrscheinlichkeiten mit nCr']};
+  const W={1:['1.1','Wichtel-Würfelspiel (Fall 1)'],2:['2.1','Weihnachtskonzert (Fall 2)'],3:['3.2','Pralinenschachtel (Fall 3)'],4:['4.1','Welcher Fall?']};
   if(stufe==='A'){
-    plan.push(['1.1 und 1.2','Verteilung aufstellen, Graph von F ablesen','Werkzeug']);
-    plan.push(['2.1 und 2.2','Erwartungswert, faires Spiel, Varianz und σ','Werkzeug']);
-    plan.push(['3.1 und 3.2','Welcher Fall? Wahrscheinlichkeiten mit nCr','Werkzeug']);
-    plan.push(['wenn Zeit bleibt: 2.3','Zwei Losbuden vergleichen','Weitergedacht']);
+    plan.push(['4.1','Welcher Fall? (zum Einstieg)','Werkzeug']);
+    plan.push(['1.1','Wichtel-Würfelspiel (Fall 1)','Werkzeug']);
+    plan.push(['2.1 und 2.2','Weihnachtskonzert, Ämter (Fall 2)','Werkzeug']);
+    plan.push(['3.1 und 3.2','Auswahlen zählen, Pralinenschachtel (Fall 3)','Werkzeug']);
+    plan.push(['wenn Zeit bleibt: 4.2','Mit oder ohne Zurücklegen?','Weitergedacht']);
   } else if(stufe==='B'){
-    for(const k of [1,2,3]) if(schwach(k)) plan.push([W[k][0]+' zum Aufwärmen',W[k][1],'Werkzeug']);
-    plan.push(['1.3','Verteilung mit Unbekannten','Weitergedacht']);
-    plan.push(['2.3 und 2.4','Losbuden vergleichen, wahr oder falsch?','Weitergedacht']);
-    plan.push(['3.3 und 3.4','Orga-Team, Zahlenschloss','Weitergedacht']);
-    plan.push(['wenn Zeit bleibt: 4.1','Christbaumkugeln im Beutel','Profi']);
+    for(const k of [4,1,2,3]) if(schwach(k)) plan.push([W[k][0]+' zum Aufwärmen',W[k][1],'Werkzeug']);
+    plan.push(['1.2','Lichterkette','Weitergedacht']);
+    plan.push(['2.3 und 2.4','Sitzordnung, Buchstabenkarten','Weitergedacht']);
+    plan.push(['3.3 und 3.4','Hausaufgabenkontrolle, Wie viele rote Kugeln?','Weitergedacht']);
+    plan.push(['4.2','Mit oder ohne Zurücklegen?','Weitergedacht']);
+    plan.push(['wenn Zeit bleibt: 4.3','Weihnachtslotterie','Profi']);
   } else {
-    plan.push(['2.4 (kurzer Check)','Wahr oder falsch?','Weitergedacht']);
-    plan.push(['3.4','Zahlenschloss','Weitergedacht']);
-    plan.push(['4.1 und 4.2','Profi-Aufgaben','Profi']);
-    if(schwach(1)||schwach(2)||schwach(3)) plan.push(['bei Fehlern im Test','zuerst die passende Weitergedacht-Aufgabe des Bereichs (1.3, 2.3 oder 3.3)','Weitergedacht']);
+    plan.push(['2.3 (kurzer Check)','Sitzordnung','Weitergedacht']);
+    plan.push(['3.4','Wie viele rote Kugeln?','Weitergedacht']);
+    plan.push(['4.3 und 4.4','Weihnachtslotterie, Wichteln','Profi']);
+    if(schwach(1)||schwach(2)||schwach(3)) plan.push(['bei Fehlern im Test','zuerst die passende Weitergedacht-Aufgabe (1.2, 2.4 oder 3.3)','Weitergedacht']);
   }
   document.getElementById('plan').innerHTML=plan.map(([a,t,s])=>`<li><b>Aufgabe ${a}</b>: ${t}<span class="tag">${s}</span></li>`).join('');
 
