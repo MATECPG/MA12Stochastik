@@ -56,98 +56,96 @@ footer{max-width:820px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 <p class="hinweis">Erst selbst probieren! Nehmt nur so viele Tipps, wie ihr braucht. Die Lösung zum Vergleichen kommt ganz am Schluss. Noch keinen Plan? <a href="einschaetzungstest.html" style="color:var(--dunkel)">Zum Einschätzungstest</a></p>
 <nav id="nav"></nav>
 <div id="liste"></div>
-<p class="hinweis">Noch mehr üben: <a href="welcher-fall.html" style="color:var(--dunkel)">Welcher Fall?</a> · <a href="loesungen-urnen.html" style="color:var(--dunkel)">Tipps zum Geheft Urnenmodelle</a></p>
+<p class="hinweis">Digitale Übungen: <a href="welcher-fall.html" style="color:var(--dunkel)">1 Welcher Fall?</a> · <a href="ansatz-check.html" style="color:var(--dunkel)">2 Ansatz-Check</a> · <a href="mix-training.html" style="color:var(--dunkel)">3 Mix-Training</a><br>Noch mehr üben: <a href="welcher-fall.html" style="color:var(--dunkel)">Welcher Fall?</a> · <a href="loesungen-urnen.html" style="color:var(--dunkel)">Tipps zum Geheft Urnenmodelle</a></p>
 </main>
 <footer>Mathematik Q12 · Übungsstunde Ziehen aus einer Urne</footer>
 
 <script>
 const N={A:'<span class="sym"></span> Werkzeug',B:'<span class="sym halb"></span> Weitergedacht',C:'<span class="sym voll"></span> Profi'};
 const A=[
- {id:'1-1',sek:'1. Fall 1: mit Zurücklegen, mit Reihenfolge',niv:'A',titel:'Wichtel-Würfelspiel',thema:'Ein Würfel wird dreimal geworfen.',
+ {id:'1-1',sek:'1. Die drei Fälle',niv:'A',titel:'Wichtel-Würfelspiel',thema:'Ein Würfel wird dreimal geworfen.',
   tipps:['Bei jedem Wurf gibt es wieder 6 Augenzahlen und die Reihenfolge zählt: Fall 1 mit $n=6$, $k=3$.',
          'c) „Keine Sechs“: Bei jedem Wurf sind nur 5 Augenzahlen günstig. d) „Mindestens eine Sechs“ ist das Gegenereignis von „keine Sechs“.'],
   loes:`a) $6^3=216$ Ergebnisse<br>
   b) $P=\\dfrac{1}{216}\\approx0{,}46\\,\\%$<br>
   c) $P=\\dfrac{5^3}{6^3}=\\dfrac{125}{216}\\approx57{,}9\\,\\%$<br>
   d) $P=1-\\dfrac{125}{216}=\\dfrac{91}{216}\\approx42{,}1\\,\\%$`},
- {id:'1-2',niv:'B',titel:'Lichterkette',thema:'10 Lämpchen, jedes zufällig Rot, Grün oder Gold.',
-  tipps:['Jedes der 10 Lämpchen „zieht“ eine von 3 Farben, Farben dürfen sich wiederholen, die Position zählt: Fall 1 mit $n=3$, $k=10$.',
-         'b) „Alle gleich“ geht in 3 Varianten (alle rot, alle grün, alle gold). c) Ohne Rot gibt es pro Lämpchen nur 2 Farben. d) Das 1. und das 10. Lämpchen sind festgelegt, die 8 anderen sind beliebig.'],
-  loes:`a) $3^{10}=59\\,049$ Farbmuster<br>
-  b) $P=\\dfrac{3}{59\\,049}=\\dfrac{1}{19\\,683}\\approx0{,}005\\,\\%$<br>
-  c) $P=\\dfrac{2^{10}}{3^{10}}=\\dfrac{1024}{59\\,049}\\approx1{,}7\\,\\%$<br>
-  d) $P=\\dfrac{1\\cdot3^8\\cdot1}{3^{10}}=\\dfrac19\\approx11{,}1\\,\\%$`},
-
- {id:'2-1',sek:'2. Fall 2: ohne Zurücklegen, mit Reihenfolge',niv:'A',titel:'Weihnachtskonzert',thema:'6 Gruppen, die Auftrittsreihenfolge wird ausgelost.',
+ {id:'1-2',niv:'A',titel:'Weihnachtskonzert',thema:'6 Gruppen, die Auftrittsreihenfolge wird ausgelost.',
   tipps:['Alle 6 Gruppen werden angeordnet, jede genau einmal: $6!$.',
          'b) Steht die Q12-Band vorne fest, werden nur noch die übrigen 5 Gruppen angeordnet. c) Stehen erste und letzte Gruppe fest, bleiben 4 Gruppen für die Mitte.'],
   loes:`a) $6!=720$ Reihenfolgen<br>
   b) $P=\\dfrac{5!}{6!}=\\dfrac{120}{720}=\\dfrac16\\approx16{,}7\\,\\%$<br>
   c) $P=\\dfrac{4!}{6!}=\\dfrac{24}{720}=\\dfrac1{30}\\approx3{,}3\\,\\%$`},
- {id:'2-2',niv:'A',titel:'Ämter für die Weihnachtsfeier',thema:'Aus 15 Personen werden Kassenwart, Deko-Leitung und Musik-Leitung ausgelost.',
-  tipps:['Die Ämter sind verschieden (Reihenfolge zählt) und niemand bekommt zwei Ämter: Fall 2, $15\\cdot14\\cdot13$.',
-         'b) Kassenwart und Deko-Leitung stehen fest, für die Musik-Leitung bleiben 13 Personen. c) Gegenereignis: Anna bekommt kein Amt, dann werden die 3 Ämter unter den anderen 14 verteilt.'],
-  loes:`a) $15\\cdot14\\cdot13=2730$ Besetzungen<br>
-  b) $P=\\dfrac{13}{2730}=\\dfrac{1}{210}\\approx0{,}48\\,\\%$<br>
-  c) $P=1-\\dfrac{14\\cdot13\\cdot12}{2730}=1-\\dfrac{2184}{2730}=\\dfrac15=20\\,\\%$ &nbsp;(kurz: 3 von 15 Personen bekommen ein Amt)`},
- {id:'2-3',niv:'B',titel:'Sitzordnung',thema:'8 Freunde, darunter Anna und Ben, setzen sich zufällig auf 8 Plätze in einer Reihe.',
-  tipps:['a) Alle 8 werden angeordnet: $8!$. b) Sitzt Anna links fest, werden die anderen 7 angeordnet.',
-         'c) Anna und Ben bilden einen Block. Dann werden 7 „Teile“ angeordnet ($7!$), und im Block können Anna und Ben noch die Plätze tauschen (Faktor 2).'],
-  loes:`a) $8!=40\\,320$ Sitzordnungen<br>
-  b) $P=\\dfrac{7!}{8!}=\\dfrac18=12{,}5\\,\\%$<br>
-  c) $P=\\dfrac{2\\cdot7!}{8!}=\\dfrac{2}{8}=25\\,\\%$`},
- {id:'2-4',niv:'B',titel:'Buchstabenkarten STERN',thema:'Die Karten S, T, E, R, N werden zufällig nebeneinandergelegt.',
-  tipps:['a) 5 verschiedene Karten werden angeordnet: $5!$. b) Genau eine Anordnung ergibt STERN.',
-         'c) Der einzige Vokal ist E. Liegt E vorne fest, werden noch 4 Karten angeordnet. d) Fall 2 mit $n=5$, $k=3$: $5\\cdot4\\cdot3$.'],
-  loes:`a) $5!=120$ Anordnungen<br>
-  b) $P=\\dfrac1{120}\\approx0{,}83\\,\\%$<br>
-  c) $P=\\dfrac{4!}{5!}=\\dfrac15=20\\,\\%$<br>
-  d) $5\\cdot4\\cdot3=60$ „Wörter“`},
-
- {id:'3-1',sek:'3. Fall 3: ohne Zurücklegen, ohne Reihenfolge',niv:'A',titel:'Auswahlen zählen',thema:'Plätzchensorten, Lotto, Aufbauteam, Symmetrie des Binomialkoeffizienten.',
-  tipps:['Bei allen drei Auswahlen kommt es nicht auf die Reihenfolge an: $\\binom nk$, Taschenrechner nCr.',
-         'd) Wer 3 von 10 Sorten auswählt, legt damit gleichzeitig fest, welche 7 Sorten <i>nicht</i> genommen werden.'],
-  loes:`a) $\\binom{10}{3}=120$<br>
-  b) $\\binom{49}{6}=13\\,983\\,816$<br>
-  c) $\\binom{22}{4}=7315$<br>
-  d) Jede Auswahl von 3 Sorten gehört zu genau einer Auswahl von 7 Sorten, die übrig bleiben. Also gibt es gleich viele Möglichkeiten.`},
- {id:'3-2',niv:'A',titel:'Pralinenschachtel',thema:'12 Pralinen, 4 mit Marzipan, 8 mit Nougat; Tim nimmt 3.',
+ {id:'1-3',niv:'A',titel:'Pralinenschachtel',thema:'12 Pralinen, 4 mit Marzipan, 8 mit Nougat; Tim nimmt 3.',
   tipps:['Insgesamt gibt es $\\binom{12}{3}=220$ Möglichkeiten (Fall 3).',
          'a) 0 von 4 Marzipan <b>und</b> 3 von 8 Nougat: $\\binom83$. b) $\\binom42\\cdot\\binom81$. c) Gegenereignis von a).'],
   loes:`a) $P=\\dfrac{\\binom83}{\\binom{12}{3}}=\\dfrac{56}{220}\\approx25{,}5\\,\\%$<br>
   b) $P=\\dfrac{\\binom42\\cdot\\binom81}{\\binom{12}{3}}=\\dfrac{6\\cdot8}{220}=\\dfrac{48}{220}\\approx21{,}8\\,\\%$<br>
   c) $P=1-\\dfrac{56}{220}=\\dfrac{164}{220}\\approx74{,}5\\,\\%$`},
- {id:'3-3',niv:'B',titel:'Hausaufgabenkontrolle',thema:'22 Personen, 5 ohne Hausaufgaben; 4 werden kontrolliert.',
-  tipps:['Die 4 Kontrollierten sind eine Gruppe: $\\binom{22}{4}=7315$ Möglichkeiten. Es gibt $22-5=17$ Personen mit Hausaufgaben.',
-         'b) 2 von 5 ohne <b>und</b> 2 von 17 mit Hausaufgaben. c) Gegenereignis von a).'],
-  loes:`a) $P=\\dfrac{\\binom{17}{4}}{\\binom{22}{4}}=\\dfrac{2380}{7315}\\approx32{,}5\\,\\%$<br>
-  b) $P=\\dfrac{\\binom52\\cdot\\binom{17}{2}}{\\binom{22}{4}}=\\dfrac{10\\cdot136}{7315}=\\dfrac{1360}{7315}\\approx18{,}6\\,\\%$<br>
-  c) $P=1-\\dfrac{2380}{7315}\\approx67{,}5\\,\\%$`},
- {id:'3-4',niv:'B',titel:'Wie viele rote Kugeln?',thema:'10 Kugeln, 2 in einem Griff, $P(\\text{beide rot})=\\frac1{15}$.',
+ {id:'1-4',niv:'B',titel:'Sitzordnung',thema:'8 Freunde, darunter Anna und Ben, setzen sich zufällig auf 8 Plätze in einer Reihe.',
+  tipps:['a) Alle 8 werden angeordnet: $8!$. b) Sitzt Anna links fest, werden die anderen 7 angeordnet.',
+         'c) Anna und Ben bilden einen Block. Dann werden 7 „Teile“ angeordnet ($7!$), und im Block können Anna und Ben noch die Plätze tauschen (Faktor 2).'],
+  loes:`a) $8!=40\\,320$ Sitzordnungen<br>
+  b) $P=\\dfrac{7!}{8!}=\\dfrac18=12{,}5\\,\\%$<br>
+  c) $P=\\dfrac{2\\cdot7!}{8!}=\\dfrac{2}{8}=25\\,\\%$`},
+ {id:'1-5',niv:'B',titel:'Wie viele rote Kugeln?',thema:'10 Kugeln, 2 in einem Griff, $P(\\text{beide rot})=\\frac1{15}$.',
   tipps:['$P(\\text{beide rot})=\\dfrac{\\binom r2}{\\binom{10}{2}}$ und $\\binom{10}{2}=45$.',
          'Aus $\\binom r2=3$: Probiert $r=2,3,4,\\ldots$ aus (Taschenrechner nCr) oder nutzt $\\binom r2=\\frac{r\\cdot(r-1)}{2}$.'],
   loes:`a) $\\dfrac{\\binom r2}{45}=\\dfrac1{15}\\enspace\\Rightarrow\\enspace\\binom r2=\\dfrac{45}{15}=3$<br>
   b) $\\binom32=3$, also $r=3$ rote Kugeln. (Rechnerisch: $\\frac{r(r-1)}{2}=3\\Rightarrow r^2-r-6=0\\Rightarrow r=3$, da $r\\gt 0$.)`},
-
- {id:'4-1',sek:'4. Welcher Fall? Gemischte Aufgaben und Profi',niv:'A',titel:'Welcher Fall?',thema:'Passwort, Liederauswahl, Lieder mit Reihenfolge, Münzwurf.',
+ {id:'2-1',sek:'2. Gemischte Aufgaben: Welcher Fall?',niv:'A',titel:'Welcher Fall?',thema:'Passwort, Liederauswahl, Lieder mit Reihenfolge, Münzwurf.',
   tipps:['Fragt euch: Darf sich etwas wiederholen? Spielt die Reihenfolge eine Rolle?',
          'b) und c) unterscheiden sich nur darin, ob die Reihenfolge zählt. d) Jeder Wurf hat wieder 2 Ergebnisse.'],
   loes:`a) Fall 1: $26^4=456\\,976$<br>
   b) Fall 3: $\\binom73=35$<br>
   c) Fall 2: $7\\cdot6\\cdot5=210$ &nbsp;(= $35\\cdot3!$)<br>
   d) Fall 1: $2^5=32$`},
- {id:'4-2',niv:'B',titel:'Mit oder ohne Zurücklegen?',thema:'3 rote, 2 blaue Kugeln; 2 Kugeln ziehen.',
+ {id:'2-2',niv:'A',titel:'Band: gleiche Zahlen, anderer Fall',thema:'10 Bandmitglieder: a) 3 Soli nacheinander, b) 3er-Plakatteam, c) Aufräumplan für 3 Abende.',
+  tipps:['a) Niemand spielt zwei Soli, und die Reihenfolge zählt. b) Ein Team ohne Rollen. c) Dieselbe Person kann mehrmals aufräumen.',
+         'd) Jedes Plakatteam aus b) kann man auf $3!=6$ Arten in eine Solo-Reihenfolge bringen.'],
+  loes:`a) Fall 2: $10\\cdot9\\cdot8=720$<br>
+  b) Fall 3: $\\binom{10}{3}=120$<br>
+  c) Fall 1: $10^3=1000$<br>
+  d) $720=120\\cdot6$: In a) wird jede Dreiergruppe aus b) in allen $3!=6$ Reihenfolgen gezählt.`},
+ {id:'2-3',niv:'A',titel:'Mit oder ohne Zurücklegen?',thema:'3 rote, 2 blaue Kugeln; 2 Kugeln ziehen.',
   tipps:['Mit Zurücklegen: Fall 1, $5^2=25$ Möglichkeiten, davon $3^2$ günstig. Ohne Zurücklegen: z.&nbsp;B. Fall 3 mit $\\binom52$, davon $\\binom32$ günstig.',
          'c) Nach einer roten Kugel ist ohne Zurücklegen eine rote Kugel weniger in der Urne.'],
   loes:`a) $P=\\dfrac{3^2}{5^2}=\\dfrac{9}{25}=36\\,\\%$<br>
   b) $P=\\dfrac{\\binom32}{\\binom52}=\\dfrac{3}{10}=30\\,\\%$ &nbsp;(oder $\\frac35\\cdot\\frac24$)<br>
   c) Ohne Zurücklegen liegen beim 2. Zug nur noch 2 rote unter 4 Kugeln: $\\frac24\\lt\\frac35$.`},
- {id:'4-3',niv:'C',titel:'Weihnachtslotterie',thema:'5 von 20 Zahlen ankreuzen, 5 von 20 werden gezogen.',
+ {id:'2-4',niv:'B',titel:'Fehlersuche',thema:'Max’ Ansätze zu fünf Situationen prüfen und korrigieren.',
+  tipps:['Bestimmt bei jeder Situation zuerst selbst den Fall und vergleicht dann mit Max’ Ansatz.',
+         '(4): Bei $5\\cdot4$ wird jede Auswahl doppelt gezählt (rot-blau und blau-rot). (5): Zähler und Nenner müssen beide mit oder beide ohne Reihenfolge zählen.'],
+  loes:`(1) falsch: Fall 3, $\\binom{49}{6}=13\\,983\\,816$<br>
+  (2) falsch: Fall 2, $20\\cdot19\\cdot18=6840$<br>
+  (3) richtig: Fall 2, $5040$<br>
+  (4) falsch: Fall 3, $\\binom52=10$ (bei $5\\cdot4$ ist jede Auswahl doppelt gezählt)<br>
+  (5) falsch: $P=\\dfrac{6\\cdot5\\cdot4}{6^3}=\\dfrac{120}{216}\\approx55{,}6\\,\\%$`},
+ {id:'2-5',niv:'B',titel:'Zahlenschloss',thema:'3 Ringe mit den Ziffern 0 bis 9, zufällig verdreht.',
+  tipps:['Insgesamt: $10^3=1000$ Einstellungen (Fall 1). Alle verschieden: Für den 1. Ring 10 Ziffern, für den 2. nur noch 9, … (wie Fall 2).',
+         'c) Jede Auswahl von 3 verschiedenen Ziffern ($\\binom{10}{3}$, Fall 3) lässt sich auf genau eine Weise aufsteigend anordnen.'],
+  loes:`a) $P=\\dfrac{10\\cdot9\\cdot8}{1000}=\\dfrac{720}{1000}=72\\,\\%$<br>
+  b) $P=1-0{,}72=28\\,\\%$<br>
+  c) $P=\\dfrac{\\binom{10}{3}}{1000}=\\dfrac{120}{1000}=12\\,\\%$`},
+ {id:'2-6',niv:'B',titel:'Stand auf dem Weihnachtsbasar',thema:'12 Kursmitglieder: Deko-Gruppe, Standleitung, Kassenplan für 5 Tage.',
+  tipps:['a) Gruppe: Fall 3. b) Zwei verschiedene Rollen: Fall 2. c) Jeden Tag stehen wieder alle 12 zur Wahl: Fall 1.',
+         'd) Günstig sind Kassenpläne ohne Wiederholung: $12\\cdot11\\cdot10\\cdot9\\cdot8$. Teilt durch die Anzahl aus c).'],
+  loes:`a) $\\binom{12}{4}=495$<br>
+  b) $12\\cdot11=132$<br>
+  c) $12^5=248\\,832$<br>
+  d) $P=\\dfrac{12\\cdot11\\cdot10\\cdot9\\cdot8}{12^5}=\\dfrac{95\\,040}{248\\,832}\\approx38{,}2\\,\\%$`},
+ {id:'2-7',niv:'B',titel:'Hausaufgabenkontrolle',thema:'22 Personen, 5 ohne Hausaufgaben; 4 werden kontrolliert.',
+  tipps:['Die 4 Kontrollierten sind eine Gruppe: $\\binom{22}{4}=7315$ Möglichkeiten. Es gibt $22-5=17$ Personen mit Hausaufgaben.',
+         'b) 2 von 5 ohne <b>und</b> 2 von 17 mit Hausaufgaben. c) Gegenereignis von a).'],
+  loes:`a) $P=\\dfrac{\\binom{17}{4}}{\\binom{22}{4}}=\\dfrac{2380}{7315}\\approx32{,}5\\,\\%$<br>
+  b) $P=\\dfrac{\\binom52\\cdot\\binom{17}{2}}{\\binom{22}{4}}=\\dfrac{10\\cdot136}{7315}=\\dfrac{1360}{7315}\\approx18{,}6\\,\\%$<br>
+  c) $P=1-\\dfrac{2380}{7315}\\approx67{,}5\\,\\%$`},
+ {id:'3-1',sek:'3. Profi-Aufgaben',niv:'C',titel:'Weihnachtslotterie',thema:'5 von 20 Zahlen ankreuzen, 5 von 20 werden gezogen.',
   tipps:['Wie Lotto: Die 5 angekreuzten Zahlen sind die „Treffer“, die 15 anderen die „Nieten“. Insgesamt $\\binom{20}{5}=15\\,504$ Ziehungen.',
          'a) 3 von 5 richtigen <b>und</b> 2 von 15 falschen Zahlen. b) Mindestens 4 Richtige = genau 4 oder genau 5 Richtige.'],
   loes:`a) $P=\\dfrac{\\binom53\\cdot\\binom{15}{2}}{\\binom{20}{5}}=\\dfrac{10\\cdot105}{15\\,504}=\\dfrac{1050}{15\\,504}\\approx6{,}8\\,\\%$<br>
   b) $P=\\dfrac{\\binom54\\cdot\\binom{15}{1}+\\binom55}{\\binom{20}{5}}=\\dfrac{75+1}{15\\,504}\\approx0{,}49\\,\\%$`},
- {id:'4-4',niv:'C',titel:'Wichteln',thema:'4 Freunde ziehen je einen Namenszettel.',
+ {id:'3-2',niv:'C',titel:'Wichteln',thema:'4 Freunde ziehen je einen Namenszettel.',
   tipps:['a) Die 4 Zettel werden auf 4 Personen verteilt, jeder genau einer: Fall 2 mit allen 4. b) Wenn 3 Personen ihren eigenen Namen haben: Welcher Zettel bleibt für die vierte übrig?',
          'c) Zählt die Verteilungen, bei denen mindestens einer seinen Namen hat: alle 4 richtig: 1; genau 2 richtig: $\\binom42$, die anderen beiden tauschen; genau 1 richtig: 4 Möglichkeiten, die anderen 3 dürfen niemand den eigenen haben (2 Möglichkeiten). Der Rest ist günstig.'],
   loes:`a) $4!=4\\cdot3\\cdot2\\cdot1=24$<br>

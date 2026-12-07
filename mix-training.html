@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Mix-Training Urnenmodelle</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<style>
+:root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
+  --gut:#2E8B57;--guthg:#e8f5ee;--falsch:#B3261E;--falschhg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.5;background-color:var(--papier);
+  background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);background-size:20px 20px}
+header{background:var(--kopf);color:#fff;padding:20px 16px 16px}
+header .in{max-width:760px;margin:0 auto}
+header small{display:block;opacity:.9;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-weight:400;font-size:1.6rem;line-height:1.2}
+main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.karte{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:16px 18px;margin:12px 0}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+.balken{height:10px;background:#f1e4da;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.balken div{height:100%;background:var(--akzent);width:0;transition:width .3s}
+.situation{font-size:1.18rem;margin:10px 0 16px;min-height:3.2em}
+.wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wahl button{background:var(--infohg);border:2px solid #e3cbb9;border-radius:10px;padding:12px 8px;cursor:pointer;font-size:.95rem;color:var(--text);text-align:center;line-height:1.3}
+.wahl button b{display:block;color:var(--dunkel);font-size:1.1rem;margin-bottom:2px}
+.wahl button .f{display:block;margin-top:6px;font-size:1.05rem}
+.wahl button:hover:not(:disabled){border-color:var(--akzent)}
+.wahl button:disabled{cursor:default;opacity:.55}
+.wahl button.richtig{opacity:1;border-color:var(--gut);background:var(--guthg)}
+.wahl button.falsch{opacity:1;border-color:var(--falsch);background:var(--falschhg)}
+.rueck{display:none;margin-top:14px;padding:10px 14px;border-radius:8px}
+.rueck.gut{display:block;background:var(--guthg);border-left:4px solid var(--gut)}
+.rueck.schlecht{display:block;background:var(--falschhg);border-left:4px solid var(--falsch)}
+.weiter{display:none;margin-top:12px;font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
+.weiter:hover{background:var(--dunkel)}
+details{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;color:var(--dunkel);font-weight:bold}
+details img{max-width:100%;height:auto;margin-top:8px}
+.ende{text-align:center}
+.ende .gross{font-size:2.2rem;color:var(--dunkel);margin:6px 0}
+.hinweis{color:var(--muted);font-size:.92rem}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.wahl{grid-template-columns:1fr}.situation{font-size:1.08rem}}
+input.zahl{font-size:1.1rem;padding:8px 10px;border:1.5px solid #c9b8ab;border-radius:6px;width:11em;background:#fff}
+input.zahl:focus{outline:2px solid var(--akzent);border-color:var(--akzent)}
+.eingabe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pruefen{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
+.pruefen:hover{background:var(--dunkel)}
+.tipp{display:block;margin-top:12px;padding:10px 14px;border-radius:8px;background:#FFF6D6;border-left:4px solid #E0B400}
+.fallmarke{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:10px;background:var(--infohg);color:var(--dunkel);border:1px solid #e7c9b6}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>MA12 · Stochastik · Übungsstunde Urnenmodelle · Digitale Übung 3</small>
+  <h1>Mix-Training: Fall erkennen und rechnen</h1>
+</div></header>
+<main>
+<p class="hinweis">8 gemischte Aufgaben mit immer neuen Zahlen. Gebt Anzahlen als ganze Zahl ein, Wahrscheinlichkeiten als Dezimalzahl (auf 3 Nachkommastellen gerundet), als Bruch wie <i>5/36</i> oder in Prozent. Nach einem Fehler gibt es einen Tipp, nach drei Fehlversuchen die Lösung.</p>
+<div class="karte" id="spiel">
+  <div class="leiste"><span id="stand"></span><span id="punkte"></span></div>
+  <div class="balken"><div id="fort"></div></div>
+  <div class="situation" id="text"></div>
+  <div class="eingabe"><input class="zahl" id="ein" inputmode="decimal" autocomplete="off" aria-label="Ergebnis"><button type="button" class="pruefen" id="pruefen">Prüfen</button></div>
+  <div id="tipps"></div>
+  <div class="rueck" id="rueck"></div>
+  <button type="button" class="weiter" id="weiter">Nächste Aufgabe</button>
+</div>
+<p class="hinweis">Weiter geht's: <a href="welcher-fall.html" style="color:var(--dunkel)">Digitale Übung 1: Welcher Fall?</a> · <a href="ansatz-check.html" style="color:var(--dunkel)">Digitale Übung 2: Ansatz-Check</a> · <a href="loesungen-uebungsstunde.html" style="color:var(--dunkel)">Tipps und Lösungen zum Geheft</a></p>
+</main>
+<footer>Mathematik Q12 · Übungsstunde Ziehen aus einer Urne</footer>
+<script>
+const $=id=>document.getElementById(id);
+const z=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const wahl=a=>a[Math.floor(Math.random()*a.length)];
+function mischen(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function fak(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+function bin(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
+function fall(n,k){let r=1;for(let i=0;i<k;i++)r*=n-i;return r;}
+function dz(x){ // deutsche Zahl
+  if(Number.isInteger(x)) return x.toLocaleString('de-DE').replace(/\./g,'\\,');
+  return (Math.round(x*1000)/1000).toLocaleString('de-DE',{maximumFractionDigits:3});
+}
+const F1='Fall 1: mit Zurücklegen, mit Reihenfolge', F2='Fall 2: ohne Zurücklegen, mit Reihenfolge', F3='Fall 3: ohne Zurücklegen, ohne Reihenfolge';
+const T1='Kann sich etwas wiederholen? Zählt die Reihenfolge? Entscheidet zuerst, welcher Fall vorliegt.';
+
+const GEN=[
+ ()=>{const v=wahl([
+   ()=>{const k=z(3,5);return {t:`Ein Zahlenschloss hat ${k} Ringe mit den Ziffern 0 bis 9. Bestimmt die Anzahl der möglichen Codes.`,n:10,k,x:10**k};},
+   ()=>{const n=z(4,8),k=z(3,5);return {t:`Ein Glücksrad mit ${n} gleich großen Feldern wird ${k}-mal gedreht. Bestimmt die Anzahl der möglichen Ergebnisfolgen.`,n,k,x:n**k};},
+   ()=>{const k=z(5,10);return {t:`Eine Münze wird ${k}-mal geworfen. Bestimmt die Anzahl der möglichen Folgen aus Wappen und Zahl.`,n:2,k,x:2**k};}])();
+   return {t:v.t,x:v.x,p:false,f:F1,tipp:`Bei jedem der ${v.k} Züge gibt es wieder alle ${v.n} Möglichkeiten: $n^k$.`,l:`$${v.n}^{${v.k}}=${dz(v.x)}$`};},
+ ()=>{const n=z(6,12);const x=fall(n,3);
+   return {t:`Beim Weihnachtslauf starten ${n} Läuferinnen. Bestimmt die Anzahl der Möglichkeiten für die Vergabe von Gold, Silber und Bronze.`,x,p:false,f:F2,
+   tipp:'Niemand bekommt zwei Medaillen, und Gold ist etwas anderes als Silber.',l:`$${n}\\cdot${n-1}\\cdot${n-2}=${dz(x)}$`};},
+ ()=>{const n=z(4,8);const x=fak(n);
+   return {t:`${n} verschiedene Geschenke werden zufällig nebeneinander unter den Christbaum gelegt. Bestimmt die Anzahl der möglichen Anordnungen.`,x,p:false,f:F2,
+   tipp:`Alle ${n} Geschenke werden angeordnet, jedes genau einmal: $n!$`,l:`$${n}!=${dz(x)}$`};},
+ ()=>{const v=wahl([
+   ()=>{const n=z(12,25),k=z(2,5);return {t:`Aus ${n} Kursmitgliedern wird ein ${k}er-Team für den Weihnachtsbasar ausgelost. Bestimmt die Anzahl der möglichen Teams.`,n,k};},
+   ()=>{const n=z(8,15),k=z(3,5);return {t:`Oma wählt aus ${n} Plätzchensorten ${k} verschiedene für eine Geschenkdose aus. Bestimmt die Anzahl der Möglichkeiten.`,n,k};}])();
+   const x=bin(v.n,v.k);
+   return {t:v.t,x,p:false,f:F3,tipp:'Eine Auswahl ohne Rollen und ohne Reihenfolge: Taschenrechner nCr.',l:`$\\binom{${v.n}}{${v.k}}=${dz(x)}$`};},
+ ()=>{const k=z(2,5);const x=1-(5/6)**k;
+   return {t:`Ein Würfel wird ${k}-mal geworfen. Berechnet die Wahrscheinlichkeit für mindestens eine Sechs.`,x,p:true,f:F1,
+   tipp:`Gegenereignis „keine Sechs“: Bei jedem Wurf sind 5 von 6 Augenzahlen günstig.`,l:`$1-\\dfrac{5^{${k}}}{6^{${k}}}\\approx${dz(x)}$`};},
+ ()=>{const n=z(6,10);const x=fall(n,3)/n**3;
+   return {t:`Ein Glücksrad mit ${n} gleich großen, verschiedenfarbigen Feldern wird dreimal gedreht. Berechnet die Wahrscheinlichkeit, dass dreimal verschiedene Farben erscheinen.`,x,p:true,f:'Nenner Fall 1, Zähler Fall 2',
+   tipp:`Alle Ergebnisse: $${n}^3$ Folgen. Günstig: Folgen ohne Wiederholung, also $${n}\\cdot${n-1}\\cdot${n-2}$.`,l:`$\\dfrac{${n}\\cdot${n-1}\\cdot${n-2}}{${n}^3}=\\dfrac{${fall(n,3)}}{${n**3}}\\approx${dz(x)}$`};},
+ ()=>{let N,K,m,j;do{N=z(10,20);K=z(3,Math.floor(N/2));m=z(3,4);j=z(1,Math.min(K,m-1));}while(bin(K,j)*bin(N-K,m-j)/bin(N,m)<0.05);
+   const x=bin(K,j)*bin(N-K,m-j)/bin(N,m);
+   return {t:`In einer Schale liegen ${N} Lose, davon ${K} Gewinnlose. Paul nimmt ${m} Lose auf einmal. Berechnet die Wahrscheinlichkeit, dass genau ${j} davon ${j===1?'ein Gewinnlos ist':'Gewinnlose sind'}.`,x,p:true,f:F3,
+   tipp:`${j} von ${K} Gewinnlosen <b>und</b> ${m-j} von ${N-K} Nieten, geteilt durch alle $\\binom{${N}}{${m}}$ Möglichkeiten.`,
+   l:`$\\dfrac{\\binom{${K}}{${j}}\\cdot\\binom{${N-K}}{${m-j}}}{\\binom{${N}}{${m}}}=\\dfrac{${bin(K,j)*bin(N-K,m-j)}}{${bin(N,m)}}\\approx${dz(x)}$`};},
+ ()=>{const N=z(18,26),K=z(3,6),m=z(3,5);const x=1-bin(N-K,m)/bin(N,m);
+   return {t:`Im Kurs mit ${N} Personen haben ${K} ihre Hausaufgaben vergessen. Die Lehrkraft kontrolliert zufällig ${m} Personen. Berechnet die Wahrscheinlichkeit, dass mindestens eine Person ohne Hausaufgaben erwischt wird.`,x,p:true,f:F3,
+   tipp:`Gegenereignis „niemand ohne Hausaufgaben“: alle ${m} Kontrollierten aus den ${N-K} mit Hausaufgaben.`,
+   l:`$1-\\dfrac{\\binom{${N-K}}{${m}}}{\\binom{${N}}{${m}}}=1-\\dfrac{${bin(N-K,m)}}{${bin(N,m)}}\\approx${dz(x)}$`};},
+ ()=>{const n=z(10,25),k=wahl([2,3]);const x=fall(n,k);const aemter=k===2?'eine Kurssprecherin bzw. ein Kurssprecher und eine Stellvertretung':'Vorsitz, Stellvertretung und Kasse';
+   return {t:`Aus ${n} Kursmitgliedern werden ${aemter} ausgelost (jede Person höchstens ein Amt). Bestimmt die Anzahl der möglichen Besetzungen.`,x,p:false,f:F2,
+   tipp:'Die Ämter sind verschieden, also zählt die Reihenfolge. Niemand bekommt zwei Ämter.',l:`$${Array.from({length:k},(_,i)=>n-i).join('\\cdot')}=${dz(x)}$`};}
+];
+
+function parse(s){
+  s=(s||'').trim().replace(/\s/g,'').replace(/−/g,'-'); if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,''); s=s.replace(',', '.');
+  if(!s)return NaN; let pct=false; if(s.endsWith('%')){pct=true;s=s.slice(0,-1);}
+  let v; if(/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)){const [a,b]=s.split('/');v=a/b;} else if(/^-?\d*\.?\d+$/.test(s))v=parseFloat(s); else return NaN;
+  return pct?v/100:v;
+}
+function tex(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}
+let aufg=[],i=0,punkte=0,versuche=0,fertig=false;
+const RUNDE=8;
+function neueRunde(){aufg=mischen(GEN).slice(0,RUNDE).map(g=>g());i=0;punkte=0;zeigen();}
+function zeigen(){
+  const a=aufg[i];versuche=0;fertig=false;
+  $('stand').textContent=`Aufgabe ${i+1} von ${RUNDE}`;$('punkte').textContent=`${punkte} richtig`;
+  $('fort').style.width=(i/RUNDE*100)+'%';
+  $('text').innerHTML=a.t;$('ein').value='';$('ein').disabled=false;$('pruefen').disabled=false;
+  $('tipps').innerHTML='';$('rueck').className='rueck';$('rueck').innerHTML='';$('weiter').style.display='none';
+  tex($('text'));$('ein').focus();
+}
+function pruefen(){
+  if(fertig)return; const a=aufg[i], v=parse($('ein').value);
+  if(isNaN(v)){$('rueck').className='rueck schlecht';$('rueck').innerHTML='Bitte eine Zahl eingeben.';return;}
+  const ok=a.p?Math.abs(v-a.x)<=Math.max(0.0006,0.01*a.x):Math.abs(v-a.x)<0.5;
+  if(ok){punkte++;ende(true);return;}
+  versuche++;
+  if(versuche===1){$('tipps').innerHTML=`<div class="tipp"><b>Tipp 1:</b> ${T1}</div>`;}
+  else if(versuche===2){$('tipps').innerHTML+=`<div class="tipp"><b>Tipp 2:</b> ${a.tipp}</div>`;}
+  else {ende(false);return;}
+  $('rueck').className='rueck schlecht';$('rueck').innerHTML=`<b>Noch nicht.</b> ${3-versuche} Versuch${3-versuche>1?'e':''} übrig.`;
+  tex($('tipps'));
+}
+function ende(ok){
+  fertig=true;const a=aufg[i];$('ein').disabled=true;$('pruefen').disabled=true;
+  $('rueck').className='rueck '+(ok?'gut':'schlecht');
+  $('rueck').innerHTML=(ok?'<b>Richtig!</b> ':'<b>Die Lösung:</b> ')+`<span class="fallmarke">${a.f}</span><br>${a.l}`;
+  tex($('rueck'));$('punkte').textContent=`${punkte} richtig`;
+  $('weiter').textContent=i<RUNDE-1?'Nächste Aufgabe':'Auswertung';$('weiter').style.display='inline-block';
+}
+function weiter(){
+  i++; if(i<RUNDE){zeigen();return;}
+  $('fort').style.width='100%';
+  const lob=punkte===RUNDE?'Perfekt!':punkte>=RUNDE-2?'Sehr gut!':'Weiter üben: Schaut euch bei Fehlern zuerst an, welcher Fall vorlag.';
+  $('spiel').innerHTML=`<div class="ende"><p>Runde geschafft!</p><p class="gross">${punkte} von ${RUNDE}</p><p>${lob}</p>
+   <button type="button" class="weiter" style="display:inline-block" onclick="location.reload()">Neue Runde mit neuen Zahlen</button></div>`;
+}
+$('pruefen').addEventListener('click',pruefen);
+$('ein').addEventListener('keydown',e=>{if(e.key==='Enter')pruefen();});
+$('weiter').addEventListener('click',weiter);
+document.addEventListener('DOMContentLoaded',neueRunde);
+</script>
+</body>
+</html>

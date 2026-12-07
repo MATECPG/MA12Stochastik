@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MA12 · Ansatz-Check Urnenmodelle</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<style>
+:root{--kopf:#E39A6C;--dunkel:#9C3D17;--akzent:#C4501C;--infohg:#FCEFE6;--text:#222;--muted:#5d5d5d;--papier:#fffdfa;--linie:#e9e4dc;
+  --gut:#2E8B57;--guthg:#e8f5ee;--falsch:#B3261E;--falschhg:#fdecea}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--text);line-height:1.5;background-color:var(--papier);
+  background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px);background-size:20px 20px}
+header{background:var(--kopf);color:#fff;padding:20px 16px 16px}
+header .in{max-width:760px;margin:0 auto}
+header small{display:block;opacity:.9;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-weight:400;font-size:1.6rem;line-height:1.2}
+main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+.karte{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:16px 18px;margin:12px 0}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+.balken{height:10px;background:#f1e4da;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.balken div{height:100%;background:var(--akzent);width:0;transition:width .3s}
+.situation{font-size:1.18rem;margin:10px 0 16px;min-height:3.2em}
+.wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wahl button{background:var(--infohg);border:2px solid #e3cbb9;border-radius:10px;padding:12px 8px;cursor:pointer;font-size:.95rem;color:var(--text);text-align:center;line-height:1.3}
+.wahl button b{display:block;color:var(--dunkel);font-size:1.1rem;margin-bottom:2px}
+.wahl button .f{display:block;margin-top:6px;font-size:1.05rem}
+.wahl button:hover:not(:disabled){border-color:var(--akzent)}
+.wahl button:disabled{cursor:default;opacity:.55}
+.wahl button.richtig{opacity:1;border-color:var(--gut);background:var(--guthg)}
+.wahl button.falsch{opacity:1;border-color:var(--falsch);background:var(--falschhg)}
+.rueck{display:none;margin-top:14px;padding:10px 14px;border-radius:8px}
+.rueck.gut{display:block;background:var(--guthg);border-left:4px solid var(--gut)}
+.rueck.schlecht{display:block;background:var(--falschhg);border-left:4px solid var(--falsch)}
+.weiter{display:none;margin-top:12px;font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
+.weiter:hover{background:var(--dunkel)}
+details{background:#fff;border:1px solid #e6d8cd;border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;color:var(--dunkel);font-weight:bold}
+details img{max-width:100%;height:auto;margin-top:8px}
+.ende{text-align:center}
+.ende .gross{font-size:2.2rem;color:var(--dunkel);margin:6px 0}
+.hinweis{color:var(--muted);font-size:.92rem}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.wahl{grid-template-columns:1fr}.situation{font-size:1.08rem}}
+.wahl.vier{grid-template-columns:repeat(2,1fr)}
+.wahl.vier button{font-size:1.15rem;padding:14px 8px}
+@media (max-width:560px){.wahl.vier{grid-template-columns:1fr 1fr}}
+.wahl button .fehler{display:block;font-size:.85rem;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>MA12 · Stochastik · Übungsstunde Urnenmodelle · Digitale Übung 2</small>
+  <h1>Ansatz-Check: Welcher Term passt?</h1>
+</div></header>
+<main>
+<p class="hinweis">Lest die Situation und wählt den passenden Ansatz. Ihr müsst nicht ausrechnen. Bei einem Fehler seht ihr, welcher typische Fehler hinter eurer Wahl steckt.</p>
+<div class="karte" id="spiel">
+  <div class="leiste"><span id="stand"></span><span id="punkte"></span></div>
+  <div class="balken"><div id="fort"></div></div>
+  <div class="situation" id="text"></div>
+  <div class="wahl vier" id="wahl"></div>
+  <div class="rueck" id="rueck"></div>
+  <button type="button" class="weiter" id="weiter">Nächste Situation</button>
+</div>
+<p class="hinweis">Weiter geht's: <a href="welcher-fall.html" style="color:var(--dunkel)">Digitale Übung 1: Welcher Fall?</a> · <a href="mix-training.html" style="color:var(--dunkel)">Digitale Übung 3: Mix-Training</a> · <a href="loesungen-uebungsstunde.html" style="color:var(--dunkel)">Tipps und Lösungen zum Geheft</a></p>
+</main>
+<footer>Mathematik Q12 · Übungsstunde Ziehen aus einer Urne</footer>
+<script>
+// o[0] ist jeweils richtig; f: Erklärung, warum die falschen Terme nicht passen
+const S=[
+ {t:'Aus 15 Kursmitgliedern wird ein 4er-Team für den Weihnachtsbasar ausgelost. Anzahl der möglichen Teams?',
+  o:['\\binom{15}{4}','15\\cdot14\\cdot13\\cdot12','15^4','4^{15}'],
+  e:'Ein Team hat keine Rollen und niemand ist doppelt dabei: Fall 3.',
+  f:['','Hier wird die Reihenfolge mitgezählt, jedes Team also $4!=24$-mal.','So könnte dieselbe Person mehrfach im Team sein.','Basis und Exponent vertauscht.']},
+ {t:'Aus 15 Kursmitgliedern werden Vorsitz, Stellvertretung und Kasse ausgelost (jede Person höchstens ein Amt). Anzahl der Besetzungen?',
+  o:['15\\cdot14\\cdot13','\\binom{15}{3}','15^3','3^{15}'],
+  e:'Die Ämter sind verschieden (Reihenfolge zählt), niemand bekommt zwei: Fall 2.',
+  f:['','Das zählt nur, <i>wer</i> ein Amt bekommt, aber nicht welches.','So könnte eine Person mehrere Ämter bekommen.','Basis und Exponent vertauscht.']},
+ {t:'Ein Glücksrad mit 6 gleich großen Feldern wird fünfmal gedreht. Anzahl der möglichen Ergebnisfolgen?',
+  o:['6^5','5^6','6\\cdot5\\cdot4\\cdot3\\cdot2','\\binom65'],
+  e:'Jedes Feld kann bei jeder Drehung wieder kommen, die Reihenfolge zählt: Fall 1, $n^k$ mit $n=6$ Feldern, $k=5$ Drehungen.',
+  f:['','Basis = Anzahl der Möglichkeiten pro Zug (6), Exponent = Anzahl der Züge (5).','Das wäre ohne Wiederholung, aber ein Feld kann mehrmals kommen.','Reihenfolge und Wiederholungen werden hier nicht berücksichtigt.']},
+ {t:'Wahrscheinlichkeit für „6 Richtige“ beim Lotto „6 aus 49“?',
+  o:['\\dfrac{1}{\\binom{49}{6}}','\\dfrac{6}{49}','\\dfrac{1}{49^6}','\\dfrac{6!}{49}'],
+  e:'Es gibt $\\binom{49}{6}$ gleich wahrscheinliche Ziehungen (Fall 3), genau eine passt zum Tipp.',
+  f:['','Das ist die Wahrscheinlichkeit, dass eine bestimmte Zahl unter den 6 gezogenen ist.','Beim Lotto werden Kugeln nicht zurückgelegt und die Reihenfolge ist egal.','Das ist sogar größer als 1.']},
+ {t:'Urne mit 4 roten und 6 blauen Kugeln, 3 Kugeln in einem Griff. Wahrscheinlichkeit für genau 2 rote?',
+  o:['\\dfrac{\\binom42\\cdot\\binom61}{\\binom{10}{3}}','\\dfrac{\\binom42}{\\binom{10}{3}}','\\dfrac{\\binom42+\\binom61}{\\binom{10}{3}}','\\left(\\tfrac{4}{10}\\right)^2\\cdot\\tfrac{6}{10}'],
+  e:'2 von den 4 roten <b>und</b> 1 von den 6 blauen: Die Anzahlen werden multipliziert.',
+  f:['','Die dritte Kugel (blau) fehlt im Zähler.','„und“ heißt multiplizieren, nicht addieren.','Das wäre mit Zurücklegen, und es fehlt der Faktor 3 für die Reihenfolgen.']},
+ {t:'Anzahl der vierstelligen PINs, bei denen alle Ziffern verschieden sind?',
+  o:['10\\cdot9\\cdot8\\cdot7','10^4','\\binom{10}{4}','4!'],
+  e:'Keine Ziffer doppelt, aber 1234 ist eine andere PIN als 4321: Fall 2.',
+  f:['','Damit wären auch PINs wie 1135 dabei.','Bei einer PIN zählt die Reihenfolge der Ziffern.','Das zählt nur die Anordnungen von 4 festen Ziffern.']},
+ {t:'7 Personen stellen sich zufällig in einer Reihe für ein Gruppenfoto auf. Anzahl der Anordnungen?',
+  o:['7!','7^7','\\binom77','7'],
+  e:'Alle 7 werden angeordnet, jede genau einmal: $7!=5040$.',
+  f:['','Dann könnte eine Person auf mehreren Plätzen stehen.','$\\binom77=1$: Das zählt nur, wer auf dem Foto ist.','Das ist nur die Anzahl der Möglichkeiten für den ersten Platz.']},
+ {t:'Ein Würfel wird viermal geworfen. Wahrscheinlichkeit für mindestens eine Sechs?',
+  o:['1-\\left(\\tfrac56\\right)^4','\\left(\\tfrac16\\right)^4','4\\cdot\\tfrac16','1-\\left(\\tfrac16\\right)^4'],
+  e:'Gegenereignis „keine Sechs“: $\\frac{5^4}{6^4}$ (Fall 1).',
+  f:['','Das ist die Wahrscheinlichkeit für <i>vier</i> Sechsen.','Würde bei 7 Würfen mehr als 1 ergeben, Fälle mit mehreren Sechsen werden doppelt gezählt.','Das ist das Gegenereignis von „vier Sechsen“, nicht von „keine Sechs“.']},
+ {t:'Oma greift aus einer Dose mit 12 verschiedenen Plätzchen 3 auf einmal heraus. Anzahl der Möglichkeiten?',
+  o:['\\binom{12}{3}','12\\cdot11\\cdot10','12^3','3^{12}'],
+  e:'„Auf einmal“: ohne Zurücklegen und ohne Reihenfolge, Fall 3.',
+  f:['','Die Reihenfolge spielt beim Griff in die Dose keine Rolle, so zählt man jede Auswahl 6-mal.','Kein Plätzchen kann doppelt gegriffen werden.','Basis und Exponent vertauscht.']},
+ {t:'Ein Würfel wird dreimal geworfen. Wahrscheinlichkeit, dass drei verschiedene Augenzahlen fallen?',
+  o:['\\dfrac{6\\cdot5\\cdot4}{6^3}','\\dfrac{\\binom63}{6^3}','\\dfrac{6\\cdot5\\cdot4}{\\binom63}','\\dfrac{3}{6}'],
+  e:'Alle Ergebnisse: $6^3$ Folgen (mit Reihenfolge). Günstig: Folgen mit verschiedenen Augenzahlen, $6\\cdot5\\cdot4$. Zähler und Nenner müssen beide mit Reihenfolge zählen.',
+  f:['','Zähler ohne Reihenfolge, Nenner mit Reihenfolge: Das passt nicht zusammen.','Das ergibt mehr als 1: Hier wird durch die Anzahl der Auswahlen statt durch alle Wurffolgen geteilt.','Es geht nicht um 3 von 6 Augenzahlen, sondern um Folgen von drei Würfen.']},
+ {t:'Aus 6 Mädchen und 4 Jungen wird ein 4er-Team ausgelost. Wahrscheinlichkeit, dass nur Mädchen im Team sind?',
+  o:['\\dfrac{\\binom64}{\\binom{10}{4}}','\\left(\\tfrac{6}{10}\\right)^4','\\dfrac{\\binom64}{10^4}','\\dfrac{6\\cdot5\\cdot4\\cdot3}{10^4}'],
+  e:'4 von 6 Mädchen aus allen $\\binom{10}{4}$ Teams (Fall 3).',
+  f:['','Das wäre mit Zurücklegen: Dieselbe Person könnte mehrfach ausgelost werden.','Nenner mit Zurücklegen und Reihenfolge, Zähler ohne: passt nicht zusammen.','Zähler ohne Zurücklegen, Nenner mit Zurücklegen: passt nicht zusammen.']},
+ {t:'Morsezeichen bestehen aus Punkten und Strichen. Anzahl der Zeichen aus genau 5 Symbolen?',
+  o:['2^5','5^2','5!','\\binom52'],
+  e:'Für jede der 5 Stellen gibt es wieder 2 Symbole: Fall 1.',
+  f:['','Basis = Möglichkeiten pro Stelle (2), Exponent = Anzahl der Stellen (5).','Das zählt die Anordnungen von 5 verschiedenen Symbolen.','Das zählt Auswahlen von 2 aus 5 ohne Reihenfolge.']}
+];
+let reihe=[],i=0,punkte=0,beantwortet=false;
+const $=id=>document.getElementById(id);
+function mischen(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function tex(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}
+function start(){reihe=mischen(S);i=0;punkte=0;zeigen();}
+function zeigen(){
+  beantwortet=false;
+  const s=reihe[i];
+  $('stand').textContent=`Situation ${i+1} von ${reihe.length}`;
+  $('punkte').textContent=`${punkte} richtig`;
+  $('fort').style.width=(i/reihe.length*100)+'%';
+  $('text').textContent=s.t;
+  $('rueck').className='rueck';$('rueck').innerHTML='';
+  $('weiter').style.display='none';
+  const ord=mischen([0,1,2,3]);
+  $('wahl').innerHTML=ord.map(k=>`<button type="button" data-k="${k}">$\\displaystyle ${s.o[k]}$</button>`).join('');
+  document.querySelectorAll('#wahl button').forEach(b=>b.addEventListener('click',()=>antwort(+b.dataset.k)));
+  tex($('wahl'));
+}
+function antwort(k){
+  if(beantwortet)return; beantwortet=true;
+  const s=reihe[i], ok=k===0;
+  if(ok)punkte++;
+  document.querySelectorAll('#wahl button').forEach(b=>{
+    b.disabled=true; const bk=+b.dataset.k;
+    if(bk===0)b.className='richtig'; else if(bk===k)b.className='falsch';
+  });
+  $('rueck').className='rueck '+(ok?'gut':'schlecht');
+  $('rueck').innerHTML=(ok?'<b>Richtig!</b> ':`<b>Leider nicht.</b> ${s.f[k]} `)+s.e;
+  tex($('rueck'));
+  $('punkte').textContent=`${punkte} richtig`;
+  $('weiter').textContent=i<reihe.length-1?'Nächste Situation':'Auswertung';
+  $('weiter').style.display='inline-block';
+}
+function weiter(){
+  i++;
+  if(i<reihe.length){zeigen();return;}
+  $('fort').style.width='100%';
+  const n=reihe.length;
+  const lob=punkte===n?'Perfekt! Ihr findet sicher den richtigen Ansatz.':punkte>=n-2?'Sehr gut! Schaut euch die wenigen Fehler noch einmal an.':'Achtet besonders darauf, dass Zähler und Nenner im selben Fall zählen. Probiert es gleich noch einmal.';
+  $('spiel').innerHTML=`<div class="ende"><p>Geschafft!</p><p class="gross">${punkte} von ${n}</p><p>${lob}</p>
+    <button type="button" class="weiter" style="display:inline-block" onclick="location.reload()">Noch eine Runde (neu gemischt)</button></div>`;
+}
+$('weiter').addEventListener('click',weiter);
+document.addEventListener('DOMContentLoaded',()=>{start();});
+</script>
+</body>
+</html>
