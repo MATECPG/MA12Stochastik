@@ -49,6 +49,9 @@ input.zahl:focus{outline:2px solid var(--akzent);border-color:var(--akzent)}
 .eingabe{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pruefen{font-size:1rem;padding:9px 18px;border-radius:8px;border:0;background:var(--akzent);color:#fff;cursor:pointer}
 .pruefen:hover{background:var(--dunkel)}
+.pruefen.zweit{background:#fff;color:var(--dunkel);border:1.5px solid var(--dunkel)}
+.pruefen.zweit:hover{background:var(--infohg)}
+.pruefen:disabled{opacity:.45;cursor:default}
 .tipp{display:block;margin-top:12px;padding:10px 14px;border-radius:8px;background:#FFF6D6;border-left:4px solid #E0B400}
 .fallmarke{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:10px;background:var(--infohg);color:var(--dunkel);border:1px solid #e7c9b6}
 </style>
@@ -59,12 +62,12 @@ input.zahl:focus{outline:2px solid var(--akzent);border-color:var(--akzent)}
   <h1>Mix-Training: Fall erkennen und rechnen</h1>
 </div></header>
 <main>
-<p class="hinweis">8 gemischte Aufgaben mit immer neuen Zahlen. Gebt Anzahlen als ganze Zahl ein, Wahrscheinlichkeiten als Dezimalzahl (auf <b>2 Nachkommastellen</b> gerundet), als Bruch wie <i>5/36</i> oder in Prozent. Nach einem Fehler gibt es einen Tipp, nach drei Fehlversuchen die Lösung.</p>
+<p class="hinweis">8 gemischte Aufgaben mit immer neuen Zahlen. Gebt Anzahlen als ganze Zahl ein, Wahrscheinlichkeiten als Dezimalzahl (auf <b>2 Nachkommastellen</b> gerundet), als Bruch wie <i>5/36</i> oder in Prozent. Nach einem Fehler gibt es einen Tipp, nach drei Fehlversuchen die Lösung. Ihr könnt Tipps und Lösung auch jederzeit selbst aufrufen.</p>
 <div class="karte" id="spiel">
   <div class="leiste"><span id="stand"></span><span id="punkte"></span></div>
   <div class="balken"><div id="fort"></div></div>
   <div class="situation" id="text"></div>
-  <div class="eingabe"><input class="zahl" id="ein" autocomplete="off" aria-label="Ergebnis"><button type="button" class="pruefen" id="pruefen">Prüfen</button></div>
+  <div class="eingabe"><input class="zahl" id="ein" autocomplete="off" aria-label="Ergebnis"><button type="button" class="pruefen" id="pruefen">Prüfen</button><button type="button" class="pruefen zweit" id="tippbtn">Tipp zeigen</button><button type="button" class="pruefen zweit" id="loesbtn">Lösung zeigen</button></div>
   <div id="tipps"></div>
   <div class="rueck" id="rueck"></div>
   <button type="button" class="weiter" id="weiter">Nächste Aufgabe</button>
@@ -138,9 +141,16 @@ function zeigen(){
   const a=aufg[i];versuche=0;fertig=false;
   $('stand').textContent=`Aufgabe ${i+1} von ${RUNDE}`;$('punkte').textContent=`${punkte} richtig`;
   $('fort').style.width=(i/RUNDE*100)+'%';
-  $('text').innerHTML=a.t;$('ein').value='';$('ein').disabled=false;$('pruefen').disabled=false;
+  $('text').innerHTML=a.t;$('ein').value='';$('ein').disabled=false;['pruefen','tippbtn','loesbtn'].forEach(id=>$(id).disabled=false);
   $('tipps').innerHTML='';$('rueck').className='rueck';$('rueck').innerHTML='';$('weiter').style.display='none';
   tex($('text'));$('ein').focus();
+}
+function tippZeigen(){
+  if(fertig)return; const a=aufg[i]; const n=$('tipps').children.length;
+  if(n===0) $('tipps').innerHTML=`<div class="tipp"><b>Tipp 1:</b> ${T1}</div>`;
+  else if(n===1) $('tipps').innerHTML+=`<div class="tipp"><b>Tipp 2:</b> ${a.tipp}</div>`;
+  if($('tipps').children.length>=2) $('tippbtn').disabled=true;
+  tex($('tipps'));
 }
 function pruefen(){
   if(fertig)return; const a=aufg[i], v=parse($('ein').value);
@@ -148,14 +158,13 @@ function pruefen(){
   const ok=a.p?Math.abs(v-a.x)<=0.006:Math.abs(v-a.x)<0.5;
   if(ok){punkte++;ende(true);return;}
   versuche++;
-  if(versuche===1){$('tipps').innerHTML=`<div class="tipp"><b>Tipp 1:</b> ${T1}</div>`;}
-  else if(versuche===2){$('tipps').innerHTML+=`<div class="tipp"><b>Tipp 2:</b> ${a.tipp}</div>`;}
-  else {ende(false);return;}
+  if(versuche>=3){ende(false);return;}
+  if($('tipps').children.length<versuche) tippZeigen();
   $('rueck').className='rueck schlecht';$('rueck').innerHTML=`<b>Noch nicht.</b> ${3-versuche} Versuch${3-versuche>1?'e':''} übrig.`;
   tex($('tipps'));
 }
 function ende(ok){
-  fertig=true;const a=aufg[i];$('ein').disabled=true;$('pruefen').disabled=true;
+  fertig=true;const a=aufg[i];$('ein').disabled=true;['pruefen','tippbtn','loesbtn'].forEach(id=>$(id).disabled=true);
   $('rueck').className='rueck '+(ok?'gut':'schlecht');
   $('rueck').innerHTML=(ok?'<b>Richtig!</b> ':'<b>Die Lösung:</b> ')+`<span class="fallmarke">${a.f}</span><br>${a.l}`;
   tex($('rueck'));$('punkte').textContent=`${punkte} richtig`;
@@ -169,6 +178,8 @@ function weiter(){
    <button type="button" class="weiter" style="display:inline-block" onclick="location.reload()">Neue Runde mit neuen Zahlen</button></div>`;
 }
 $('pruefen').addEventListener('click',pruefen);
+$('tippbtn').addEventListener('click',tippZeigen);
+$('loesbtn').addEventListener('click',()=>ende(false));
 $('ein').addEventListener('keydown',e=>{if(e.key==='Enter')pruefen();});
 $('weiter').addEventListener('click',weiter);
 document.addEventListener('DOMContentLoaded',neueRunde);
